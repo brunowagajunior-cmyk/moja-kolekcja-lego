@@ -472,7 +472,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.13</div>
+<div class="splash-version">v14.14</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -632,7 +632,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.13 · narastający wir</div>
+<div class="ver">wersja 14.14 · atomy i balans grawitacji</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -3070,7 +3070,9 @@ $("pf-save").addEventListener("click", async () => {
     }
   }
   const WAURA = { sword: "#38bdf8", blaster: "#ffffff", axe: "#fbbf24", shield: "#fca5a5" };
+  function drawAtom(x,y,n,color,t,scale=1){g.save();g.translate(x,y);g.scale(scale,scale);g.strokeStyle=color;g.lineWidth=1.5;for(let j=0;j<2+n%3;j++){g.save();g.rotate(j*Math.PI/(2+n%3)+t*.001);g.beginPath();g.ellipse(0,0,15,6,0,0,Math.PI*2);g.stroke();const a=t*.005+j*2;g.fillStyle="#fff";g.beginPath();g.arc(15*Math.cos(a),6*Math.sin(a),2.3,0,Math.PI*2);g.fill();g.restore();}g.fillStyle=color;g.shadowColor=color;g.shadowBlur=9;g.beginPath();g.arc(0,0,4+n%3,0,Math.PI*2);g.fill();g.restore();}
   function drawItem(it) {
+    if(it.atom){drawAtom(it.x,it.y+16,it.n,it.color,performance.now());return;}
     if (it.pu) { drawPu(it, performance.now()); return; }
     if (it.web) { drawWeb(it.x, it.y + 10, 1); return; }
     if (it.bh) { drawBH({ x: it.x, y: it.y + it.h / 2, r: 16 }, performance.now()); return; }
@@ -3657,6 +3659,7 @@ $("pf-save").addEventListener("click", async () => {
       say("⚠️ " + B.name + " budzi się!", 2600);
     } else {
       st.boss = { hp: B.hp + (medium() ? 1 : 0), maxHp: B.hp + (medium() ? 1 : 0), x: W / 2, dir: 1, t: 0, volley: B.interval, flash: 0, reload: 0, left: 3 };
+      if(B.look==="blackhole"&&hardM()){st.boss.hp=5;st.boss.maxHp=5;st.boss.atomN=0;st.boss.atoms=[];st.ammoT=2500;}
       say("⚠️ BOSS: " + B.name, 2600);
     }
   }
@@ -4000,9 +4003,10 @@ $("pf-save").addEventListener("click", async () => {
     if (B.look === "spider" && hardM()) { b.webT = (b.webT || 4000) - dt; if (b.webT <= 0) { b.webT = 6000; st.fire.push({ web: true, x: st.x + (Math.random() - 0.5) * 40, y: -30, vx: 0, vy: 3.4, w: 30, h: 30, c: ICE }); } }
     if (b.mQueue && b.mQueue.length && !(b.mh && b.mh.some((h) => h.state !== "idle"))) { const hh = b.mh[b.mQueue.shift()]; hh.state = "windup"; hh.t = 0; hh.tx = st.x; hh.sx = hh.x; hh.sy = hh.y; }
     if (b.mh) b.mh.forEach((h) => updateMHand(h, dt));
+    if(hardBH){b.coreCooldown=Math.max(0,(b.coreCooldown||0)-dt);b.atomPulse=Math.max(0,(b.atomPulse||0)-dt);for(const a of b.atoms){a.t+=dt;}const hits=b.atoms.filter(a=>a.t>=850);b.atoms=b.atoms.filter(a=>a.t<850);for(const a of hits){b.hp--;b.atomPulse=420;b.pulseColor=a.color;playSfx("bubble");if(b.hp<=0){defeatBoss();return;}}}
     st.ammoT -= dt;
     if (B.look === "blackhole" && !b.vortexPhase && (st.bh.length < 4)) { st.bhT -= dt; if (st.bhT <= 0) { st.bhT = 2200; st.bh.push({ x: 40 + Math.random() * (W - 80), y: BOSS_Y + 40, vy: 1.6, r: 24 }); } }
-    if (st.ammoT <= 0 && !(b.mh && b.mh.some((h) => h.state !== "idle"))) { st.ammoT = hardM() ? (B.look === "blackhole" ? 6000 : 3600) : (B.look === "blackhole" ? 4200 : 2400); st.items.push({ gold: true, x: 30 + Math.random() * (W - 60), y: -20, w: 26, h: 18, vy: st.speed * 1.2 + 0.8 }); }
+    if (st.ammoT <= 0 && !(b.mh && b.mh.some((h) => h.state !== "idle"))) { st.ammoT = hardM() ? (B.look === "blackhole" ? 6000 : 3600) : (B.look === "blackhole" ? 4200 : 2400); if(hardBH){const n=b.atomN++;st.items.push({atom:true,n,color:["#67e8f9","#f9a8d4","#fde047","#86efac","#c4b5fd"][n%5],x:30+Math.random()*(W-60),y:-25,w:32,h:32,vy:2.7});}else st.items.push({ gold: true, x: 30 + Math.random() * (W - 60), y: -20, w: 26, h: 18, vy: st.speed * 1.2 + 0.8 }); }
   }
   function update(dt) {
     const k = dt / 16.7, w = W_(), pw = w.pw;
@@ -4023,8 +4027,8 @@ $("pf-save").addEventListener("click", async () => {
     if (bhFight) {
       const bx = st.boss.x, by = st.boss.cy || BOSS_Y + 10;
       let dx = bx - st.x, dy = by - st.py, d = Math.hypot(dx, dy);
-      if (d < 30 && !(hardM() && st.boss.vortexPhase!=="pull")) { st.lives = 0; say("☠ Wciągnęła Cię czarna dziura!", 3000); endGame(); return; }
-      if(st.boss.vortexPhase==="pull" && d>0){const p=Math.min(1,st.boss.vortexT/3000),force=Math.min(11,7+180/(d+25))*k*p*p*(3-2*p);const px=dx/d*force,py=dy/d*force;st.x+=px;st.py+=py;st.tx+=px*.65;st.ty+=py*.65;} else if (!hardM() && d < 260) { const f = 0.06 * (1 + 200 / (d + 30)) * k; st.x += dx * f; st.py += dy * f; }
+      if(hardM()&&d<30&&st.boss.vortexPhase==="pull"){const a=Math.atan2(st.py-by,st.x-bx);st.x=bx+Math.cos(a)*65;st.py=by+Math.sin(a)*65;st.tx=st.x;st.ty=st.py;if(!st.boss.coreCooldown){lose(1);st.boss.coreCooldown=1500;}} else if (d < 30 && !hardM()) { st.lives = 0; say("☠ Wciągnęła Cię czarna dziura!", 3000); endGame(); return; }
+      if(st.boss.vortexPhase==="pull" && d>0){const p=Math.min(1,st.boss.vortexT/3000),force=Math.min(3.2,1.4+85/(d+35))*k*p*p*(3-2*p);const px=dx/d*force,py=dy/d*force;st.x+=px;st.py+=py;} else if (!hardM() && d < 260) { const f = 0.06 * (1 + 200 / (d + 30)) * k; st.x += dx * f; st.py += dy * f; }
     }
     st.bh.forEach((h) => {
       h.y += h.vy * k;
@@ -4123,6 +4127,7 @@ $("pf-save").addEventListener("click", async () => {
       if (it.web) { if (hitPlate) { st.stunT = 600; playSfx("bubble"); return false; } return it.y <= H; }
       if (it.pu) { if (hitPlate) { applyPu(it.pu); return false; } return it.y <= H; }
       if (it.heart) { if (hitPlate) { st.lives = Math.min(3, st.lives + 1); playSfx("bubble"); return false; } return it.y <= H; }
+      if(it.atom){if(hitPlate&&st.boss&&st.boss.atoms){st.boss.atoms.push({x:it.x,y:it.y+16,t:0,n:it.n,color:it.color});playSfx("bubble");return false;}return it.y<=H;}
       if (it.gold || it.weapon) { if (hitPlate) { st.shots.push({ x: st.x, y: st.py - 30, vy: -9, c: it.weapon ? WCOL[it.weapon] : GOLD }); playSfx("shoot"); return false; } return it.y <= H; }
       if (hitPlate) {
         if (it.bad) lose(1); else if (!it.boulder) { st.score++; playSfx("plastic"); if (st.score % 8 === 0) st.speed += 0.4; }
@@ -4181,6 +4186,7 @@ $("pf-save").addEventListener("click", async () => {
       g.beginPath(); g.moveTo(bb.x, bb.cy || BOSS_Y + 10); g.lineTo(bb.tgx, bb.tgy); g.stroke(); g.setLineDash([]);
       g.strokeStyle = "rgba(239,68,68,.9)"; g.lineWidth = 3; g.beginPath(); g.arc(bb.tgx, bb.tgy, 34 + pulse * 4, 0, Math.PI * 2); g.stroke();
     }
+    if(st.boss&&st.boss.atoms){const b=st.boss;for(const a of b.atoms){const p=Math.min(1,a.t/850),e=p*p*(3-2*p),x=a.x+(b.x-a.x)*e+Math.sin(p*Math.PI)*45,y=a.y+(b.cy-a.y)*e;drawAtom(x,y,a.n,a.color,ts,1-.75*p);}if(b.atomPulse>0){const p=1-b.atomPulse/420;g.save();g.globalAlpha=(1-p)*.7;g.strokeStyle=b.pulseColor;g.lineWidth=3*(1-p)+1;g.beginPath();g.arc(b.x,b.cy,4+p*33,0,Math.PI*2);g.stroke();g.restore();}}
     st.bh.forEach((h) => drawBH(h, ts));
     if (st.cup) drawCup(st.cup, ts);
     st.items.forEach(drawItem);
