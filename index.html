@@ -472,7 +472,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.14</div>
+<div class="splash-version">v14.15</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -632,7 +632,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.14 · atomy i balans grawitacji</div>
+<div class="ver">wersja 14.15 · dostrojona grawitacja</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -4028,7 +4028,7 @@ $("pf-save").addEventListener("click", async () => {
       const bx = st.boss.x, by = st.boss.cy || BOSS_Y + 10;
       let dx = bx - st.x, dy = by - st.py, d = Math.hypot(dx, dy);
       if(hardM()&&d<30&&st.boss.vortexPhase==="pull"){const a=Math.atan2(st.py-by,st.x-bx);st.x=bx+Math.cos(a)*65;st.py=by+Math.sin(a)*65;st.tx=st.x;st.ty=st.py;if(!st.boss.coreCooldown){lose(1);st.boss.coreCooldown=1500;}} else if (d < 30 && !hardM()) { st.lives = 0; say("☠ Wciągnęła Cię czarna dziura!", 3000); endGame(); return; }
-      if(st.boss.vortexPhase==="pull" && d>0){const p=Math.min(1,st.boss.vortexT/3000),force=Math.min(3.2,1.4+85/(d+35))*k*p*p*(3-2*p);const px=dx/d*force,py=dy/d*force;st.x+=px;st.py+=py;} else if (!hardM() && d < 260) { const f = 0.06 * (1 + 200 / (d + 30)) * k; st.x += dx * f; st.py += dy * f; }
+      if(st.boss.vortexPhase==="pull" && d>0){const p=Math.min(1,st.boss.vortexT/3000),force=Math.min(6.5,3.8+125/(d+35))*k*p*p*(3-2*p);const px=dx/d*force,py=dy/d*force;st.x+=px;st.py+=py;st.tx+=px*.18;st.ty+=py*.18;} else if (!hardM() && d < 260) { const f = 0.06 * (1 + 200 / (d + 30)) * k; st.x += dx * f; st.py += dy * f; }
     }
     st.bh.forEach((h) => {
       h.y += h.vy * k;
