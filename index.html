@@ -444,7 +444,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 #gcv{border-color:#263244;box-shadow:0 0 0 2px #94a3b8,0 6px 0 #111827,0 14px 32px rgba(0,0,0,.32)}
 .wbtn{border-radius:10px}.wbtn.on{box-shadow:0 3px 0 #1d1d1b,0 0 10px rgba(250,204,21,.5)}
 .gm-hint{box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
-/* 14.25 */
+/* 14.26 */
 .splash-art .figwrap ellipse[ry='2.3']{transform-box:fill-box;transform-origin:center;animation:blink1424 5s infinite}
 @keyframes blink1424{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
 .splash .bg-brick:hover{filter:brightness(1.15) drop-shadow(0 0 7px #fff)}
@@ -479,7 +479,7 @@ body.no-anim .splash-art .figwrap ellipse[ry='2.3']{animation:none}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.25</div>
+<div class="splash-version">v14.26</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -642,7 +642,7 @@ body.no-anim .splash-art .figwrap ellipse[ry='2.3']{animation:none}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.25 · przemiana Szkieleta</div>
+<div class="ver">wersja 14.26 · przemiana Szkieleta</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -4199,12 +4199,26 @@ $("pf-save").addEventListener("click", async () => {
       for(let j=0;j<3;j++){const p=(t/400+j/3)%1;g.globalAlpha=1-p;g.fillStyle=mid;g.beginPath();g.arc(Math.sin(j*4+t*.004)*w*.55,-p*h*1.5,1.8,0,Math.PI*2);g.fill();}
     }g.restore();
   }
+  function drawLavaBack(t){
+    const ly=H-60;g.save();
+      const back=g.createLinearGradient(0,ly-18,0,H);back.addColorStop(0,"#ffb22b");back.addColorStop(.4,"#ff7318");back.addColorStop(1,"#9b2113");g.fillStyle=back;g.fillRect(0,ly-18,W,H-ly+18);
+    for(let i=0;i<10;i++){const x=(i*93+t*.012)%(W+80)-40;g.strokeStyle="#ffcf6777";g.lineWidth=2;g.beginPath();g.ellipse(x,ly-8+i%3*8,24,3,0,Math.PI*2);g.stroke();}
+    g.restore();
+  }
+  function drawLavaFront(age,x=W/2,impact=0){
+    const ly=H-60;g.save();
+      const front=g.createLinearGradient(0,ly,0,H);front.addColorStop(0,"rgba(255,176,35,.48)");front.addColorStop(.35,"rgba(255,105,16,.94)");front.addColorStop(1,"#a82517");g.fillStyle=front;g.beginPath();g.moveTo(0,H);for(let i=0;i<=W+4;i+=4)g.lineTo(i,ly+Math.sin(i*.05-age*.004)*3+Math.sin(Math.abs(i-x)*.09-age*.008)*impact*15*Math.exp(-Math.abs(i-x)/180));g.lineTo(W,H);g.closePath();g.fill();
+    for(let i=0;i<12;i++){const p=(age/2000+i*.37)%1;g.globalAlpha=Math.sin(p*Math.PI)*.65;g.strokeStyle="#ffe582";g.lineWidth=1.5;g.beginPath();g.ellipse((i*97)%W,ly+22-p*15,3+p*6,2+p*3,0,Math.PI*2);g.stroke();}
+    g.restore();
+  }
   function draw(ts) {
     const w = W_();
     g.save();
     if (st.quake > 0) { const q = st.quake / 1200 * 7; g.translate((Math.random() - 0.5) * q * 2, (Math.random() - 0.5) * q * 2); }
     const vIdx = (st.bgShown || 0) % INF_BG.length;
     if (w.infinite) drawBgFrame(w, ts, vIdx); else drawBgTo(w, ts, vIdx);
+    drawLavaBack(ts);
+    if(!st.skeletonExit)drawLavaFront(ts);
     if(st.boss&&st.boss.vortexPhase==="pull"){
       const b=st.boss;g.save();g.lineCap="round";const p=Math.min(1,b.vortexT/3000);g.globalAlpha=p*p*(3-2*p);
       for(let j=0;j<46;j++){
@@ -4232,13 +4246,12 @@ $("pf-save").addEventListener("click", async () => {
       const e=st.skeletonExit,age=e.age,p=Math.max(0,Math.min(1,(age-1000)/15000)),dir=e.boss.x>W/2?-1:1,x=e.boss.x+dir*W*.23*p,ly=H-60,y=BOSS_Y+30+(ly+160-BOSS_Y-30)*p;
       const impact=Math.max(0,Math.min(1,(y+85-ly)/65,(20000-age)/3000));
       g.save();
-      const back=g.createLinearGradient(0,ly-18,0,H);back.addColorStop(0,"#ffb22b");back.addColorStop(.4,"#ff7318");back.addColorStop(1,"#9b2113");g.fillStyle=back;g.fillRect(0,ly-18,W,H-ly+18);
       drawSkeleton({...e.boss,x,defeatAge:age},ts);
       if(age<16000){for(let j=0;j<3;j++){const v=age/625+j/3,q=v%1,n=Math.floor(v),ex=x+Math.sin(n*17+j*4)*65,ey=y+Math.cos(n*13+j*3)*45,r=16+q*65;g.save();g.globalAlpha=(1-q)*.95;
         for(let i=0;i<9;i++){g.fillStyle="#805044";g.beginPath();g.arc(ex+Math.cos(i*.7)*r*.65,ey+Math.sin(i*.7)*r*.65,r*.35,0,Math.PI*2);g.fill();}
         const glow=g.createRadialGradient(ex,ey,0,ex,ey,r);glow.addColorStop(0,"#ffffdf");glow.addColorStop(.25,"#fff6a0");glow.addColorStop(.55,"#ff9200");glow.addColorStop(1,"rgba(255,112,0,0)");g.fillStyle=glow;g.beginPath();g.arc(ex,ey,r,0,Math.PI*2);g.fill();g.strokeStyle="#ffce7b";g.lineWidth=2;g.beginPath();g.arc(ex,ey,r*1.05,0,Math.PI*2);g.stroke();
         for(let i=0;i<12;i++){const a=i*Math.PI/6;g.strokeStyle=i%2?"#ff8b38":"#ffe069";g.lineWidth=3;g.beginPath();g.moveTo(ex+Math.cos(a)*r*.5,ey+Math.sin(a)*r*.5);g.lineTo(ex+Math.cos(a)*r*1.25,ey+Math.sin(a)*r*1.25);g.stroke();}g.restore();}}
-      const front=g.createLinearGradient(0,ly,0,H);front.addColorStop(0,"rgba(255,176,35,.48)");front.addColorStop(.35,"rgba(255,105,16,.94)");front.addColorStop(1,"#a82517");g.fillStyle=front;g.beginPath();g.moveTo(0,H);for(let i=0;i<=W;i+=4)g.lineTo(i,ly+Math.sin(i*.05-age*.004)*3+Math.sin(Math.abs(i-x)*.09-age*.008)*impact*15*Math.exp(-Math.abs(i-x)/180));g.lineTo(W,H);g.closePath();g.fill();
+      drawLavaFront(ts,x,impact);
       g.save();g.beginPath();g.rect(0,ly-18,W,H-ly+18);g.clip();for(let i=0;i<5;i++){const q=(age/2000+i*.2)%1;g.globalAlpha=impact*(1-q)*.95;g.strokeStyle="#ff7518";g.lineWidth=16*(1-q)+4;g.beginPath();g.ellipse(x,ly+12,20+q*W*.6,6+q*40,0,0,Math.PI*2);g.stroke();g.strokeStyle="#ffe582";g.lineWidth=7*(1-q)+2;g.beginPath();g.ellipse(x,ly+9,20+q*W*.6,6+q*40,0,0,Math.PI*2);g.stroke();}g.restore();
       for(let i=0;i<25;i++){const q=(age/1250+i*.37)%1;g.globalAlpha=impact*(1-q);g.fillStyle="#ffb92c";g.strokeStyle="#fff0a0";g.lineWidth=2;g.beginPath();g.arc(x+Math.sin(i*12.7)*(25+q*170),ly+15-45*Math.sin(q*Math.PI),4+q*10,0,Math.PI*2);g.fill();g.stroke();}g.restore();
     }
