@@ -472,7 +472,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.22</div>
+<div class="splash-version">v14.23</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -632,7 +632,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.22 · nowa oprawa Szkieleta</div>
+<div class="ver">wersja 14.23 · przemiana Szkieleta</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -2701,6 +2701,7 @@ $("pf-save").addEventListener("click", async () => {
     const jit = b.phase >= 4 && !b.breaking && !b.rise ? Math.sin(t / 45) * 1.6 : 0;
     const yRest = BOSS_Y + 30, yLow = PLATE_Y - 70;
     const x = b.x + jit, y = b.rise > 0 ? yLow + (yRest - yLow) * (1 - b.rise / 1300) : yRest;
+    const breakT=b.phase>=4?7000-(b.breaking||0):0, heat=b.phase<4?1:Math.max(0,1-breakT/2400);
     if (b.phase < 4 || b.breaking > 0) b.hands.forEach((h) => {
       if (h.state === "windup") {
         const pulse = 0.5 + 0.5 * Math.sin(t / 80);
@@ -2716,11 +2717,16 @@ $("pf-save").addEventListener("click", async () => {
         for (let k = -1; k <= 1; k++) { const x = h.tx + k * 40; g.beginPath(); g.moveTo(x, PLATE_Y - 170); g.lineTo(x, PLATE_Y - 20); g.stroke(); }
       }
       if (b.breaking > 0) {
-        const p = 1 - b.breaking / 7000, side = h.bx < W / 2 ? -1 : 1;
-        g.save(); g.globalAlpha = Math.max(0.15, 1 - p * 0.85);
-        g.translate(side * p * 30, p * 90); g.rotate(side * p * 0.6);
-        bigHand(h.x, h.y, 1.15,h);
-        g.restore();
+        const side=h.bx<W/2?-1:1;
+        if(breakT<450){bigHand(h.x+Math.sin(t/24)*3,h.y,1.15,h);}
+        else for(let j=0;j<13;j++){
+          const age=Math.max(0,breakT-450-j*45),p=Math.min(1,age/2300),fall=p*p;
+          const sx=h.x+(j%4-1.5)*29,sy=h.y+Math.floor(j/4)*34,xx=sx+side*(20+j*3)*p,yy=sy+(H-8-sy)*fall;
+          g.save();g.translate(xx,yy);g.rotate(side*p*(2+j*.4));g.fillStyle=j%2?"#d4c2a2":"#fff4d5";g.strokeStyle="#60463b";g.lineWidth=2;
+          if(p<1){g.beginPath();g.moveTo(-13,-12);g.lineTo(12,-15);g.lineTo(15,4);g.lineTo(3,14);g.lineTo(-4,7);g.lineTo(-14,12);g.closePath();g.fill();g.stroke();}
+          g.restore();
+          if(p>=1&&age<2850){const q=(age-2300)/550;g.save();g.globalAlpha=1-q;g.strokeStyle="#fde047";g.lineWidth=2;g.beginPath();g.ellipse(xx,H-9,8+q*25,3+q*5,0,0,Math.PI*2);g.stroke();for(let k=0;k<5;k++){g.fillStyle="#fb923c";g.beginPath();g.arc(xx+(k-2)*q*12,H-9-Math.sin(q*Math.PI)*(15+k*4),3,0,Math.PI*2);g.fill();}g.restore();}
+        }
       } else bigHand(h.x, h.y, 1.15,h);
     });
     g.strokeStyle = "#1d1d1b"; g.lineWidth = 3;
@@ -2728,9 +2734,14 @@ $("pf-save").addEventListener("click", async () => {
     skull.addColorStop(0, "#fff7ed"); skull.addColorStop(.45,"#e7e5e4"); skull.addColorStop(.8,"#a8a29e"); skull.addColorStop(1, "#57534e");
     g.fillStyle = b.flash > 0 ? "#ffffff" : skull;
     g.save();g.translate(x,y);
-    for(let i=0;i<7;i++){const xx=-84+i*28,hh=25+12*Math.sin(t/140+i);g.fillStyle=i%2?"#f97316":"#b91c1c";g.beginPath();g.moveTo(xx-19,-65);g.quadraticCurveTo(xx-35,-90,xx+Math.sin(t/170+i)*12,-96-hh);g.quadraticCurveTo(xx+28,-90,xx+19,-65);g.fill();}
+    g.save();g.globalAlpha*=heat;for(let i=0;i<7;i++){const xx=-84+i*28,hh=25+12*Math.sin(t/140+i);g.fillStyle=i%2?"#f97316":"#b91c1c";g.beginPath();g.moveTo(xx-19,-65);g.quadraticCurveTo(xx-35,-90,xx+Math.sin(t/170+i)*12,-96-hh);g.quadraticCurveTo(xx+28,-90,xx+19,-65);g.fill();}g.restore();
     g.fillStyle=skull;g.strokeStyle="#39272a";g.lineWidth=3;
-    for(const side of [-1,1]){g.beginPath();g.moveTo(side*85,-54);g.quadraticCurveTo(side*145,-66,side*137,-116);g.quadraticCurveTo(side*113,-87,side*65,-79);g.closePath();g.fill();g.stroke();}
+    for(const side of [-1,1]){g.beginPath();g.moveTo(side*85,-54);
+      if(side===-1&&breakT>=850){g.lineTo(-111,-67);g.lineTo(-103,-76);g.lineTo(-115,-82);g.lineTo(-98,-88);}
+      else{g.quadraticCurveTo(side*145,-66,side*137,-116);g.quadraticCurveTo(side*113,-87,side*65,-79);}
+      g.lineTo(side*65,-79);g.closePath();g.fill();g.stroke();}
+    if(breakT>=850&&breakT<3450){const p=Math.min(1,(breakT-850)/2300);g.save();g.translate(-116-45*p,-91+(H-y+83)*p*p);g.rotate(-p*3);g.fillStyle="#c8b69b";g.beginPath();g.moveTo(-21,-25);g.quadraticCurveTo(-25,0,-1,15);g.lineTo(7,5);g.lineTo(0,-3);g.quadraticCurveTo(-13,-9,-21,-25);g.fill();g.stroke();g.restore();}
+
     g.fillStyle=b.flash>0?"#fff":skull;g.beginPath();g.moveTo(-90,-80);g.quadraticCurveTo(0,-110,90,-80);g.lineTo(128,-42);g.lineTo(132,10);g.lineTo(105,52);g.lineTo(78,61);g.lineTo(65,85);g.lineTo(-65,85);g.lineTo(-78,61);g.lineTo(-105,52);g.lineTo(-132,10);g.lineTo(-128,-42);g.closePath();g.fill();g.stroke();g.restore();
     g.strokeStyle = "#57534e"; g.lineWidth = 2;
     g.beginPath(); g.moveTo(x - 30, y - 62); g.lineTo(x - 18, y - 44); g.lineTo(x - 34, y - 30); g.moveTo(x + 40, y - 60); g.lineTo(x + 26, y - 44); g.lineTo(x + 44, y - 32); g.stroke();
@@ -2740,10 +2751,15 @@ $("pf-save").addEventListener("click", async () => {
     else { g.fillStyle = "#451a03"; g.beginPath(); g.arc(x - 58, y - 12, 9, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(x + 58, y - 12, 9, 0, Math.PI * 2); g.fill(); }
     drawEyeFlame(x + 58, y - 12, t);
     g.fillStyle = "#1d1d1b"; g.beginPath(); g.moveTo(x - 9, y + 18); g.lineTo(x, y + 4); g.lineTo(x + 9, y + 18); g.fill();
-    g.fillStyle = "#e7e5e4"; g.strokeStyle = "#1d1d1b"; g.lineWidth = 2;
-    const jaw = b.phase === 1 ? 16 : 6 + 6 * Math.sin(t / 180);
-    g.beginPath(); g.ellipse(x, y + 66 + jaw, 84, 16, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-    for (let i = -5; i <= 5; i++) { g.fillStyle = "#fafaf9"; g.fillRect(x + i * 15 - 5, y + 54 + jaw * 0.3, 10, 14); g.strokeRect(x + i * 15 - 5, y + 54 + jaw * 0.3, 10, 14); }
+    const jaw=b.phase===1?16:6+6*Math.sin(t/180);
+    g.save();g.translate(x,y+53);
+    g.fillStyle="#241419";g.beginPath();g.moveTo(-83,-7);g.quadraticCurveTo(0,-18,83,-7);g.lineTo(76,29+jaw);g.quadraticCurveTo(0,48+jaw,-76,29+jaw);g.closePath();g.fill();
+    if(heat>0){g.save();g.globalAlpha*=heat;
+      const mouth=g.createRadialGradient(0,13,3,0,13,80);mouth.addColorStop(0,"#fff1a0");mouth.addColorStop(.45,"#fb923c");mouth.addColorStop(1,"#7f1d1d");g.fillStyle=mouth;g.beginPath();g.ellipse(0,14,78,18+jaw*.35,0,0,Math.PI*2);g.fill();
+      for(const side of [-1,1]){g.save();g.translate(side*74,12);g.scale(side,1);for(let i=0;i<4;i++){const len=(65-i*11)*heat,sw=Math.sin(t/100+i*1.6)*8;const fg=g.createLinearGradient(0,0,len,0);fg.addColorStop(0,i>1?"#fff7b0":"#f97316");fg.addColorStop(.5,i>1?"#facc15":"#ef4444");fg.addColorStop(1,"rgba(185,28,28,0)");g.fillStyle=fg;g.beginPath();g.moveTo(-8,-12+i*4);g.bezierCurveTo(len*.35,-24+i*4,len*.7,sw-14,len,sw-23);g.bezierCurveTo(len*.8,sw+8,len*.35,20-i*3,-8,12-i*3);g.fill();}g.restore();}g.restore();}
+    const jg=g.createLinearGradient(0,15,0,48+jaw);jg.addColorStop(0,"#fff4d5");jg.addColorStop(.55,"#c8b69b");jg.addColorStop(1,"#806052");g.fillStyle=jg;g.strokeStyle="#39272a";g.lineWidth=2.5;
+    g.beginPath();g.moveTo(-84,8+jaw);g.lineTo(-72,31+jaw);g.lineTo(-46,44+jaw);g.quadraticCurveTo(0,52+jaw,46,44+jaw);g.lineTo(72,31+jaw);g.lineTo(84,8+jaw);g.lineTo(65,19+jaw);g.quadraticCurveTo(0,35+jaw,-65,19+jaw);g.closePath();g.fill();g.stroke();
+    for(let i=-5;i<=5;i++){g.fillStyle=jg;rr(i*14-6,-5,12,17+Math.abs(i)*.4,3);g.fill();g.stroke();rr(i*12-5,17+jaw,10,13,3);g.fill();g.stroke();}g.restore();
     if (b.phase === 1 && b.fstate) {
       const side = b.side, x0 = side < 0 ? 0 : W / 2;
       if (b.fstate === "warn") {
