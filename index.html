@@ -472,7 +472,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.20</div>
+<div class="splash-version">v14.21</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -632,7 +632,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.20 · balans Pająka i muzyka</div>
+<div class="ver">wersja 14.21 · głośniejsze wejście Szkieleta</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -4034,7 +4034,7 @@ $("pf-save").addEventListener("click", async () => {
     if(st.boss&&st.boss.introT!==undefined){
       const b=st.boss;b.introT+=dt;
       if(b.introT>=17000){delete b.introT;delete b.introNote;musicStart(5);}
-      else if(b.introT>=5000){const n=Math.floor((b.introT-5000)/750);if(n!==b.introNote){b.introNote=n;const a=audio(),f=[55,65.41,58.27,49,55,73.42,58.27,49][n%8];tone(a,"sine",f,f,a.currentTime,.65,.09);tone(a,"triangle",f*2,f*2,a.currentTime,.55,.036);}}
+      else if(b.introT>=5000){const n=Math.floor((b.introT-5000)/750);if(n!==b.introNote){b.introNote=n;const a=audio(),f=[55,65.41,58.27,49,55,73.42,58.27,49][n%8];tone(a,"sine",f,f,a.currentTime,.65,.27);tone(a,"triangle",f*2,f*2,a.currentTime,.55,.108);}}
       return;
     }
     const bhFight = isBH();
