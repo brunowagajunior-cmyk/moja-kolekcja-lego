@@ -472,7 +472,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.6</div>
+<div class="splash-version">v14.7</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -632,7 +632,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.6 · robotyczne ramiona</div>
+<div class="ver">wersja 14.7 · chwytak fabryczny</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -2966,15 +2966,33 @@ $("pf-save").addEventListener("click", async () => {
     }
     g.restore();
   }
-  function drawFlatHand(x, y, sc) {
-    g.save(); g.translate(x, y); g.scale(sc, sc);
-    const mg = g.createLinearGradient(-70, -40, 70, 40); mg.addColorStop(0, "#e2e8f0"); mg.addColorStop(0.5, "#64748b"); mg.addColorStop(1, "#334155");
-    g.fillStyle = mg; g.strokeStyle = "#1d1d1b"; g.lineWidth = 3;
-    for (let i = 0; i < 4; i++) { const fy = -34 + i * 20; rr(-140, fy, 90, 17, 8); g.fill(); g.stroke(); }
-    rr(-70, -40, 110, 80, 22); g.fill(); g.stroke();
-    rr(38, -12, 46, 26, 12); g.fill(); g.stroke();
-    g.fillStyle = "#dc2626"; g.fillRect(-60, 10, 90, 6);
-    g.fillStyle = "#cbd5e1"; [[-40, -20], [-10, -20], [20, -20], [-40, 16], [-10, 16], [20, 16]].forEach(([dx, dy]) => { g.beginPath(); g.arc(dx, dy, 3, 0, Math.PI * 2); g.fill(); });
+  function drawFlatHand(x,y,sc,t) {
+    g.save();g.translate(x,y);g.scale(sc,sc);
+    const p=Math.max(0,Math.min(1,(t-2000)/600)),q=Math.max(0,Math.min(1,(t-2600)/800));
+    const grip=Math.sin(p*Math.PI/2)*(1-q*q);
+    const metal=g.createLinearGradient(0,-40,0,40);metal.addColorStop(0,"#f1f5f9");metal.addColorStop(.24,"#94a3b8");metal.addColorStop(.52,"#475569");metal.addColorStop(.8,"#64748b");metal.addColorStop(1,"#1e293b");
+    const armor=g.createLinearGradient(-70,0,40,0);armor.addColorStop(0,"#92400e");armor.addColorStop(.25,"#fbbf24");armor.addColorStop(.65,"#f59e0b");armor.addColorStop(1,"#78350f");
+    g.strokeStyle="#111827";g.lineWidth=3;
+    for(let i=0;i<4;i++){
+      const fy=-28+i*19;
+      g.save();g.translate(-58,fy);g.rotate((i-1.5)*.045*(1-grip));
+      g.fillStyle=metal;rr(-46,-8,50,16,5);g.fill();g.stroke();
+      g.translate(-43,0);g.rotate((i-1.5)*.09*grip);
+      g.fillStyle="#334155";rr(-34,-8,36,16,5);g.fill();g.stroke();
+      g.fillStyle=metal;rr(-39,-7,15,14,4);g.fill();g.stroke();
+      g.fillStyle="#fbbf24";g.fillRect(-32,-4,7,8);
+      g.fillStyle="#0f172a";g.beginPath();g.arc(0,0,5,0,Math.PI*2);g.fill();g.fillStyle="#cbd5e1";g.beginPath();g.arc(0,0,2,0,Math.PI*2);g.fill();
+      g.restore();
+    }
+    g.fillStyle=metal;rr(-70,-40,110,80,16);g.fill();g.stroke();
+    g.fillStyle=armor;rr(-63,-33,96,66,12);g.fill();g.stroke();
+    g.fillStyle="#1e293b";rr(-49,-22,65,37,8);g.fill();g.stroke();
+    for(let i=0;i<5;i++){g.fillStyle="#64748b";rr(-43+i*11,-15,6,23,2);g.fill();g.fillStyle="#cbd5e1";g.fillRect(-43+i*11,-14,2,19);}
+    g.fillStyle=metal;rr(38,-12,46,26,10);g.fill();g.stroke();
+    g.fillStyle="#334155";rr(48,-7,27,16,5);g.fill();g.stroke();
+    for(const dx of [-56,26])for(const dy of [-26,26]){g.fillStyle="#1e293b";g.beginPath();g.arc(dx,dy,4,0,Math.PI*2);g.fill();g.fillStyle="#e2e8f0";g.fillRect(dx-2,dy-1,4,2);}
+    g.fillStyle="#111827";rr(-44,22,63,8,3);g.fill();
+    g.fillStyle=t<2600?"#fb923c":"#38bdf8";g.globalAlpha=.75+.25*Math.sin(t/140);g.fillRect(-40,24,55,4);
     g.restore();
   }
   function drawFistHand(x, y, sc, h, t) {
@@ -4205,15 +4223,22 @@ $("pf-save").addEventListener("click", async () => {
     }
     if (st.claw) {
       const c = st.claw;
-      const cy = c.t < 2000 ? -90 : c.t < 2600 ? -90 + (PLATE_Y - 50 + 90) * Math.min(1, (c.t - 2000) / 600) : (PLATE_Y - 50) - Math.min(1, (c.t - 2600) / 800) * (PLATE_Y + 40);
+      g.save();
+      const p=Math.max(0,Math.min(1,(c.t-2000)/600)),q=Math.max(0,Math.min(1,(c.t-2600)/800));
+      const cy=-90+(PLATE_Y+40)*p*p-(PLATE_Y+40)*(1-Math.pow(1-q,3));
       if (c.t < 2000) {
-        const fl = Math.sin(c.t / 90) > 0;
+        const fl = Math.sin(c.t / 250) > 0;
         g.fillStyle = fl ? "rgba(239,68,68,.25)" : "rgba(239,68,68,.06)"; g.fillRect(0, 0, W, H);
         g.strokeStyle = "#ef4444"; g.lineWidth = 3; g.setLineDash([10, 8]); g.beginPath(); g.ellipse(c.x - 35, PLATE_Y + 6, 115, 16, 0, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
         g.fillStyle = fl ? "#fef08a" : "#ef4444"; g.font = "bold 22px sans-serif"; g.textAlign = "center"; g.fillText("⚠ ALARM", W / 2, 60);
       }
-      g.strokeStyle = "#475569"; g.lineWidth = 8; g.beginPath(); g.moveTo(c.x, -40); g.lineTo(c.x, cy); g.stroke();
-      drawFlatHand(c.x, cy, 1.25);
+      if(cy>-40){
+        const x=c.x, rod=g.createLinearGradient(x-14,0,x+14,0);rod.addColorStop(0,"#1e293b");rod.addColorStop(.35,"#cbd5e1");rod.addColorStop(.5,"#f8fafc");rod.addColorStop(1,"#334155");
+        g.fillStyle=rod;g.strokeStyle="#111827";g.lineWidth=2;g.fillRect(x-11,-40,22,cy+40);g.strokeRect(x-11,-40,22,cy+40);
+        for(let yy=cy-35;yy>-20;yy-=30){g.fillStyle="#475569";rr(x-15,yy,30,9,3);g.fill();g.stroke();}
+      }
+      drawFlatHand(c.x,cy,1.25,c.t);
+      g.restore();
     }
     drawKeySeq(ts);
     drawPlayer();
