@@ -439,6 +439,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 .gm-hearts span{text-shadow:0 2px 2px rgba(0,0,0,.16)}
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}.card,.tile,.btn,.brick-btn,.wbtn,.field,.tab{transition:none}}
 
+.splash > .splash-version{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom,0px));right:14px;font-size:.8rem;font-weight:600;color:#1d1d1b;background:rgba(255,255,255,.82);border-radius:6px;padding:2px 8px;pointer-events:none;z-index:2}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -467,6 +468,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
+<div class="splash-version">v14.4</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -626,7 +628,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.3 · łapanie na wysokości gracza</div>
+<div class="ver">wersja 14.4 · odświeżenie grafiki</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
