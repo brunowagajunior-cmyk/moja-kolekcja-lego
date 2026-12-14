@@ -420,6 +420,25 @@ html.view-desktop .wbtn{font-size:.9rem;padding:7px 11px}
 .diff.on::before{content:"";position:absolute;inset:-8px;border-radius:20px;border:3px solid currentColor;animation:diffAura 1.4s ease-in-out infinite;pointer-events:none}
 @keyframes diffAura{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.08);opacity:0}}
 #testPh4[hidden]{display:none}
+
+/* Visual refresh: presentation only */
+.header,.splash{background-image:radial-gradient(ellipse at 50% 0,rgba(255,255,255,.32),transparent 72%)}
+.logo{box-shadow:inset 0 2px 0 rgba(255,255,255,.24),0 5px 12px rgba(0,0,0,.18)}
+.card,.tile,.auth-card,.ach{box-shadow:0 3px 0 var(--ink),0 7px 16px rgba(0,0,0,.10)}
+.card,.tile{transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease}
+.thumb,.tile .cov{box-shadow:inset 0 1px 8px rgba(0,0,0,.06)}
+.btn,.brick-btn,.wbtn{background-image:linear-gradient(180deg,rgba(255,255,255,.20),transparent 48%,rgba(0,0,0,.05));transition:transform .14s ease,box-shadow .14s ease,background-color .18s ease}
+.field{transition:border-color .18s ease,box-shadow .18s ease}
+.field:focus{box-shadow:0 0 0 4px rgba(0,85,191,.13)}
+.tab{transition:background-color .18s ease,color .18s ease}
+dialog{box-shadow:0 18px 60px rgba(0,0,0,.32)}
+dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
+@keyframes mv-dialog-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+#gcv{box-shadow:0 5px 0 #1d1d1b,0 12px 26px rgba(0,0,0,.22)}
+.gm-over{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 5px 14px rgba(0,0,0,.18)}
+.gm-hearts span{text-shadow:0 2px 2px rgba(0,0,0,.16)}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}.card,.tile,.btn,.brick-btn,.wbtn,.field,.tab{transition:none}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -4021,7 +4040,7 @@ $("pf-save").addEventListener("click", async () => {
     if (st.quake > 0) { const q = st.quake / 1200 * 7; g.translate((Math.random() - 0.5) * q * 2, (Math.random() - 0.5) * q * 2); }
     const vIdx = (st.bgShown || 0) % INF_BG.length;
     if (w.infinite) drawBgFrame(w, ts, vIdx); else drawBgTo(w, ts, vIdx);
-    if (st.boss) drawBoss(st.boss, ts);
+    if (st.boss) { g.save(); g.shadowColor = 'rgba(0,0,0,.22)'; g.shadowBlur = 3; g.shadowOffsetY = 2; drawBoss(st.boss, ts); g.restore(); }
     if (st.boss && st.boss.mh) st.boss.mh.forEach((h) => drawMHand(h, ts));
     if (st.boss && st.boss.chS === "warn") {
       const bb = st.boss, pulse = 0.5 + 0.5 * Math.sin(ts / 80);
@@ -4063,7 +4082,7 @@ $("pf-save").addEventListener("click", async () => {
       drawFlame(f.x - f.w / 2, f.y, f.w, f.h, f.c);
     });
     st.shots.forEach((p) => { g.fillStyle = "rgba(255,255,255,.4)"; g.beginPath(); g.arc(p.x, p.y + 8, 11, 0, Math.PI * 2); g.fill(); drawFlame(p.x - 9, p.y, 18, 14, p.c); });
-    st.parts.forEach((p) => { g.globalAlpha = Math.max(0, p.life / 500); g.fillStyle = p.col; g.fillRect(p.x, p.y, 5, 5); g.globalAlpha = 1; });
+    st.parts.forEach((p) => { g.save(); g.globalAlpha = Math.max(0, Math.min(1, p.life / 500)); g.fillStyle = p.col; rr(p.x, p.y, 5, 5, 1.2); g.fill(); g.globalAlpha *= 0.45; g.fillStyle = '#ffffff'; g.fillRect(p.x + 1, p.y + 1, 2, 1); g.restore(); });
     st.rings.forEach((r) => { g.strokeStyle = (r.col || "rgba(254,215,170,") + Math.max(0, r.life / 600).toFixed(2) + ")"; g.lineWidth = 5; g.beginPath(); g.arc(r.x, r.y, r.r, 0, Math.PI * 2); g.stroke(); });
     st.bones.forEach((bn) => {
       g.save(); g.translate(bn.x, bn.y); g.rotate(bn.rot);
