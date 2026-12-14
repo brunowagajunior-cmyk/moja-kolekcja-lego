@@ -440,6 +440,10 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}.card,.tile,.btn,.brick-btn,.wbtn,.field,.tab{transition:none}}
 
 .splash > .splash-version{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom,0px));right:14px;font-size:.8rem;font-weight:600;color:#1d1d1b;background:rgba(255,255,255,.82);border-radius:6px;padding:2px 8px;pointer-events:none;z-index:2}
+#gameDlg{background-image:linear-gradient(145deg,rgba(100,116,139,.10),transparent 45%);box-shadow:0 20px 70px rgba(0,0,0,.45)}
+#gcv{border-color:#263244;box-shadow:0 0 0 2px #94a3b8,0 6px 0 #111827,0 14px 32px rgba(0,0,0,.32)}
+.wbtn{border-radius:10px}.wbtn.on{box-shadow:0 3px 0 #1d1d1b,0 0 10px rgba(250,204,21,.5)}
+.gm-hint{box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -468,7 +472,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.4</div>
+<div class="splash-version">v14.5</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -628,7 +632,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.4 · odświeżenie grafiki</div>
+<div class="ver">wersja 14.5 · oprawa minigry</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -2570,6 +2574,7 @@ $("pf-save").addEventListener("click", async () => {
     const n = Math.max(1, Math.round(w / 15)), sw = w / n;
     for (let i = 0; i < n; i++) { rr(x + sw * (i + 0.5) - 5, y - 6, 10, 8, 2); g.fill(); g.stroke(); }
     rr(x, y, w, h, 3); g.fill(); g.stroke();
+    const gloss=g.createLinearGradient(0,y,0,y+h);gloss.addColorStop(0,"rgba(255,255,255,.28)");gloss.addColorStop(.45,"rgba(255,255,255,0)");gloss.addColorStop(1,"rgba(0,0,0,.25)");g.fillStyle=gloss;rr(x+1,y+1,w-2,h-2,2);g.fill();
     g.fillStyle = "rgba(255,255,255,.28)"; g.fillRect(x + 3, y + 3, w - 6, 3);
   }
   function drawFlame(x, y, w, h, c) {
@@ -2619,7 +2624,10 @@ $("pf-save").addEventListener("click", async () => {
     g.strokeStyle = "#1d1d1b"; g.lineWidth = 3;
     g.fillStyle = "#94a3b8"; g.fillRect(x - 56, y - 2, 14, 34); g.strokeRect(x - 56, y - 2, 14, 34);
     g.fillRect(x + 42, y - 2, 14, 34); g.strokeRect(x + 42, y - 2, 14, 34);
-    g.fillStyle = b.flash > 0 ? "#ffffff" : "#cbd5e1"; rr(x - 38, y - 6, 76, 52, 6); g.fill(); g.stroke();
+    const crystal=g.createLinearGradient(x-38,y-6,x+38,y+46);crystal.addColorStop(0,"#f0f9ff");crystal.addColorStop(.42,"#7dd3fc");crystal.addColorStop(1,"#0369a1");
+    g.fillStyle = b.flash > 0 ? "#ffffff" : crystal; rr(x - 38, y - 6, 76, 52, 6); g.fill(); g.stroke();
+    g.fillStyle="rgba(255,255,255,.55)";g.beginPath();g.moveTo(x-32,y+2);g.lineTo(x-5,y+2);g.lineTo(x-22,y+37);g.lineTo(x-32,y+37);g.closePath();g.fill();
+    g.strokeStyle="#bae6fd";g.lineWidth=2;g.beginPath();g.moveTo(x+12,y+6);g.lineTo(x+3,y+22);g.lineTo(x+18,y+40);g.stroke();g.strokeStyle="#1d1d1b";
     g.fillStyle = "#64748b"; g.fillRect(x - 28, y + 14, 56, 2);
     g.fillStyle = "#1e293b"; rr(x - 26, y - 22, 52, 28, 4); g.fill(); g.stroke();
     if (hardM()) { g.fillStyle = "rgba(239,68,68,.45)"; g.fillRect(x - 24, y - 18, 22, 14); g.fillRect(x + 2, y - 18, 22, 14); }
@@ -2631,7 +2639,9 @@ $("pf-save").addEventListener("click", async () => {
   function drawRobot(b, t) {
     const x = b.x, y = BOSS_Y, blink = Math.sin(t / 220) > 0;
     g.strokeStyle = "#1d1d1b"; g.lineWidth = 3;
-    g.fillStyle = b.flash > 0 ? "#ffffff" : "#9aa3ad"; rr(x - 40, y - 26, 80, 58, 6); g.fill(); g.stroke();
+    const metal=g.createLinearGradient(x-40,y-26,x+40,y+32);metal.addColorStop(0,"#f8fafc");metal.addColorStop(.28,"#94a3b8");metal.addColorStop(.55,"#475569");metal.addColorStop(.8,"#cbd5e1");metal.addColorStop(1,"#334155");
+    g.fillStyle = b.flash > 0 ? "#ffffff" : metal; rr(x - 40, y - 26, 80, 58, 6); g.fill(); g.stroke();
+    for(const dx of [-33,33])for(const dy of [-19,24]){g.fillStyle="#1e293b";g.beginPath();g.arc(x+dx,y+dy,3,0,Math.PI*2);g.fill();g.fillStyle="#e2e8f0";g.fillRect(x+dx-1,y+dy-1,2,1);}
     g.fillStyle = "#4b5563"; g.fillRect(x - 30, y + 2, 60, 4); g.fillRect(x - 30, y + 14, 60, 4);
     if (hardM()) { g.fillStyle = "rgba(239,68,68,.45)"; g.beginPath(); g.arc(x - 16, y - 8, 11, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(x + 16, y - 8, 11, 0, Math.PI * 2); g.fill(); }
     g.fillStyle = blink ? "#ef4444" : "#7f1d1d"; g.beginPath(); g.arc(x - 16, y - 8, 6, 0, Math.PI * 2); g.fill(); g.stroke();
@@ -2646,7 +2656,11 @@ $("pf-save").addEventListener("click", async () => {
       const dir = i < 2 ? -1 : 1, yy = y - 10 + i * 6;
       g.beginPath(); g.moveTo(x + dir * 20, yy); g.lineTo(x + dir * 52, yy - 18 + sw); g.lineTo(x + dir * 62, yy + 14); g.stroke();
     }
-    g.fillStyle = b.flash > 0 ? "#ffffff" : "#374151"; g.beginPath(); g.ellipse(x, y, 28, 22, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    const shell=g.createRadialGradient(x-12,y-12,2,x,y,32);shell.addColorStop(0,"#a1a1aa");shell.addColorStop(.38,"#475569");shell.addColorStop(1,"#111827");
+    g.fillStyle = b.flash > 0 ? "#ffffff" : shell; g.beginPath(); g.ellipse(x, y, 28, 22, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.strokeStyle="#64748b";g.lineWidth=2;g.beginPath();g.ellipse(x,y+3,19,13,0,.2,Math.PI-.2);g.stroke();
+    g.fillStyle="#94a3b8";for(let i=-1;i<=1;i++){g.beginPath();g.arc(x+i*7,y+9,2,0,Math.PI*2);g.fill();}
+    g.strokeStyle="#1d1d1b";
     if (hardM()) { g.fillStyle = "rgba(239,68,68,.45)"; for (let i = -1; i <= 1; i += 2) { g.beginPath(); g.arc(x + i * 10, y - 6, 11, 0, Math.PI * 2); g.fill(); } }
     g.fillStyle = hardM() ? "#dc2626" : "#f97316"; for (let i = -1; i <= 1; i += 2) { g.beginPath(); g.arc(x + i * 10, y - 6, 4, 0, Math.PI * 2); g.fill(); g.stroke(); }
     hpBar(x, y - 40, 100, b.hp, b.maxHp || 3);
@@ -2714,7 +2728,7 @@ $("pf-save").addEventListener("click", async () => {
     });
     g.strokeStyle = "#1d1d1b"; g.lineWidth = 3;
     const skull = g.createRadialGradient(x - 30, y - 30, 10, x, y, 140);
-    skull.addColorStop(0, "#fafaf9"); skull.addColorStop(1, "#a8a29e");
+    skull.addColorStop(0, "#fff7ed"); skull.addColorStop(.45,"#e7e5e4"); skull.addColorStop(.8,"#a8a29e"); skull.addColorStop(1, "#57534e");
     g.fillStyle = b.flash > 0 ? "#ffffff" : skull;
     g.beginPath(); g.ellipse(x, y, 132, 94, 0, 0, Math.PI * 2); g.fill(); g.stroke();
     g.strokeStyle = "#57534e"; g.lineWidth = 2;
@@ -2757,6 +2771,19 @@ $("pf-save").addEventListener("click", async () => {
   }
   function drawBoss(b, t) {
     const look = W_().boss.look;
+    g.save();
+    const colors={spider:"#a3e635",golem:"#67e8f9",robot:"#fbbf24",blackhole:"#a78bfa",skeleton:"#fb923c",devil:"#fb7185"};
+    const c=colors[look]||"#ffffff", x=b.x, y=look==="blackhole"?(b.cy||BOSS_Y+10):BOSS_Y+(look==="skeleton"?30:4);
+    const radius=look==="skeleton"?150:88;
+    const aura=g.createRadialGradient(x,y,10,x,y,radius);
+    aura.addColorStop(0,c+"55");aura.addColorStop(.55,c+"24");aura.addColorStop(1,c+"00");
+    g.fillStyle=aura;g.fillRect(x-radius,y-radius,radius*2,radius*2);
+    for(let i=0;i<9;i++){
+      const a=t/1700+i*Math.PI*2/9;
+      g.globalAlpha=.18+.24*(1+Math.sin(t/600+i))/2;
+      g.fillStyle=c;g.beginPath();g.arc(x+Math.cos(a)*radius*.83,y+Math.sin(a)*radius*.42,1.4+i%2,0,Math.PI*2);g.fill();
+    }
+    g.restore();
     if (look === "devil") drawDevil(b, t);
     else if (look === "golem") drawGolem(b, t);
     else if (look === "robot") drawRobot(b, t);
@@ -3261,6 +3288,30 @@ $("pf-save").addEventListener("click", async () => {
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
     if (w.infinite) drawScene(infAt(v).sc, t);
     drawWorldBg(w.bgType, t, v);
+    drawAtmosphere(w.bgType, t);
+  }
+  function drawAtmosphere(type, t) {
+    g.save();
+    const palette = {forest:"#fef3a0",ice:"#d9faff",factory:"#ffc078",space:"#c4b5fd",castle:"#fb923c",infinite:"#a5f3fc"};
+    const color = palette[type] || "#ffffff";
+    const shade = g.createRadialGradient(W*.5,H*.36,35,W*.5,H*.45,H*.65);
+    shade.addColorStop(0,"rgba(0,0,0,0)"); shade.addColorStop(1,"rgba(5,9,20,.38)");
+    g.fillStyle=shade;g.fillRect(0,0,W,H);
+    const mist=g.createLinearGradient(0,H*.65,0,H);
+    mist.addColorStop(0,"transparent");mist.addColorStop(1,color+"30");
+    g.fillStyle=mist;g.fillRect(0,H*.65,W,H*.35);
+    for(let i=0;i<18;i++){
+      const x=((i*73+Math.sin(t/1800+i)*13)%W+W)%W;
+      const y=((i*47+(type==="ice"?1:-1)*t*.012)%H+H)%H;
+      g.globalAlpha=.12+.15*(1+Math.sin(t/900+i))/2;
+      g.fillStyle=color;
+      if(type==="ice"){g.fillRect(x-2,y,4,1);g.fillRect(x,y-2,1,4);}
+      else if(type==="factory"){g.fillRect(x,y,1,5);}
+      else {g.beginPath();g.arc(x,y,1+i%3*.55,0,Math.PI*2);g.fill();}
+    }
+    g.globalAlpha=1;
+    g.strokeStyle=color+"35";g.lineWidth=1;g.strokeRect(4,4,W-8,H-8);
+    g.restore();
   }
   function drawBgFrame(w, ts, vIdx) {
     if (st.bgIdx === undefined) st.bgIdx = vIdx;
@@ -3429,6 +3480,8 @@ $("pf-save").addEventListener("click", async () => {
     g.fillStyle = "rgba(168,85,247,.55)"; g.beginPath(); g.ellipse(0, 0, 96, 26, 0, 0, Math.PI * 2); g.fill();
     g.fillStyle = "rgba(251,146,60,.5)"; g.beginPath(); g.ellipse(0, 0, 70, 18, 0, 0, Math.PI * 2); g.fill();
     g.restore();
+    g.save();g.translate(x,y);g.rotate(t/650);
+    for(let i=0;i<4;i++){g.strokeStyle=["#fef3c7","#fb923c","#c084fc","#818cf8"][i];g.globalAlpha=.65-i*.10;g.lineWidth=2;g.beginPath();g.ellipse(0,0,46+i*12,12+i*4,i*.13,0,Math.PI*2);g.stroke();}g.restore();
     g.fillStyle = "#000000"; g.beginPath(); g.arc(x, y, 34, 0, Math.PI * 2); g.fill();
     g.strokeStyle = "#a855f7"; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 36 + Math.sin(t / 150) * 2, 0, Math.PI * 2); g.stroke();
     if (hardM()) {
