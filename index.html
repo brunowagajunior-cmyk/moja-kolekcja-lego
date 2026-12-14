@@ -472,7 +472,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.11</div>
+<div class="splash-version">v14.12</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -632,7 +632,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.11 · burza grawitacyjna</div>
+<div class="ver">wersja 14.12 · stały wir grawitacyjny</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -3969,27 +3969,10 @@ $("pf-save").addEventListener("click", async () => {
     else if (!b.vortexPhase && (!b.chS || b.chS === "idle")) { b.x += b.dir * 1.6 * k; if (b.x < 70 || b.x > W - 70) b.dir *= -1; }
     const hardBH=B.look==="blackhole"&&hardM();
     if(hardBH){
-      b.vortexClock=(b.vortexClock||0)+dt;
-      if(!b.vortexPhase && b.vortexClock>=15000){
-        b.vortexClock-=15000;b.vortexPhase="enter";b.vortexT=0;b.vortexX=b.x;b.vortexY=b.cy||BOSS_Y+10;
-        st.fire=[];st.bh=[];say("⚠ BURZA GRAWITACYJNA!",1800);
-      }
-      if(b.vortexPhase){
-        b.vortexT+=dt;
-        const cy=(PLATE_Y+50)/2;
-        if(b.vortexPhase==="enter"){
-          const p=Math.min(1,b.vortexT/500),e=p*p*(3-2*p);
-          b.x=b.vortexX+(W/2-b.vortexX)*e;b.cy=b.vortexY+(cy-b.vortexY)*e;
-          if(p>=1){b.vortexPhase="pull";b.vortexT=0;b.asteroidT=0;}
-        }else if(b.vortexPhase==="pull"){
-          b.x=W/2;b.cy=cy;b.asteroidT-=dt;
-          if(b.asteroidT<=0){b.asteroidT=650;const z=22+Math.random()*18;st.fire.push({asteroid:true,x:20+Math.random()*(W-40),y:-z,w:z,h:z,vx:(Math.random()-.5)*1.5,vy:3.8+Math.random()*1.8,c:["#fb923c","#64748b"]});}
-          if(b.vortexT>=10000){b.vortexPhase="exit";b.vortexT=0;st.fire=[];}
-        }else{
-          const p=Math.min(1,b.vortexT/500),e=p*p*(3-2*p);b.cy=cy+(BOSS_Y+10-cy)*e;
-          if(p>=1){b.vortexPhase=null;b.volley=B.interval;st.bhT=1500;}
-        }
-      }
+      if(!b.vortexPhase){b.vortexPhase="pull";b.vortexT=0;b.asteroidT=0;st.fire=[];st.bh=[];}
+      b.x=W/2;b.cy=(PLATE_Y+50)/2;
+      b.vortexT+=dt;b.asteroidT-=dt;
+      if(b.asteroidT<=0){b.asteroidT=650;const z=32+Math.random()*18;st.fire.push({asteroid:true,x:25+Math.random()*(W-50),y:-z,w:z,h:z,vx:(Math.random()-.5)*1.5,vy:6+Math.random()*2.2,c:["#fb923c","#64748b"]});}
     }
     if(!b.vortexPhase){b.volley -= dt;if (b.volley <= 0) { b.volley = B.interval; bossShoot(); }}
     if (B.look === "blackhole" && medium() && !hardM()) {
@@ -4035,7 +4018,7 @@ $("pf-save").addEventListener("click", async () => {
       const bx = st.boss.x, by = st.boss.cy || BOSS_Y + 10;
       let dx = bx - st.x, dy = by - st.py, d = Math.hypot(dx, dy);
       if (d < 30) { st.lives = 0; say("☠ Wciągnęła Cię czarna dziura!", 3000); endGame(); return; }
-      if(st.boss.vortexPhase==="pull" && d>0){const force=Math.min(5,2.4+110/(d+25))*k;st.x+=dx/d*force;st.py+=dy/d*force;} else if (d < 260) { const f = 0.06 * (1 + 200 / (d + 30)) * k; st.x += dx * f; st.py += dy * f; }
+      if(st.boss.vortexPhase==="pull" && d>0){const force=Math.min(11,7+180/(d+25))*k;const px=dx/d*force,py=dy/d*force;st.x+=px;st.py+=py;st.tx+=px*.65;st.ty+=py*.65;} else if (d < 260) { const f = 0.06 * (1 + 200 / (d + 30)) * k; st.x += dx * f; st.py += dy * f; }
     }
     st.bh.forEach((h) => {
       h.y += h.vy * k;
@@ -4180,7 +4163,7 @@ $("pf-save").addEventListener("click", async () => {
         g.strokeStyle=j%3===0?"rgba(216,180,254,.65)":"rgba(147,197,253,.38)";g.lineWidth=j%3===0?2.5:1.2;
         g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(b.x+Math.cos(a+.13)*Math.max(32,r-20),b.cy+Math.sin(a+.13)*Math.max(32,r-20),b.x+Math.cos(a+.22)*Math.max(30,r-46),b.cy+Math.sin(a+.22)*Math.max(30,r-46));g.stroke();
       }
-      g.fillStyle="#e9d5ff";g.font="bold 16px sans-serif";g.textAlign="center";g.fillText("WIR GRAWITACYJNY · "+Math.ceil(Math.max(0,10000-b.vortexT)/1000)+"s",W/2,80);g.restore();
+      g.fillStyle="#e9d5ff";g.font="bold 16px sans-serif";g.textAlign="center";g.fillText("WIR GRAWITACYJNY",W/2,80);g.restore();
     }
     if (st.boss) { g.save(); g.shadowColor = 'rgba(0,0,0,.22)'; g.shadowBlur = 3; g.shadowOffsetY = 2; drawBoss(st.boss, ts); g.restore(); }
     if(st.boss && w.boss && w.boss.look==="robot" && hardM()){
