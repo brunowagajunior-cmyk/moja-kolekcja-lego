@@ -444,7 +444,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 #gcv{border-color:#263244;box-shadow:0 0 0 2px #94a3b8,0 6px 0 #111827,0 14px 32px rgba(0,0,0,.32)}
 .wbtn{border-radius:10px}.wbtn.on{box-shadow:0 3px 0 #1d1d1b,0 0 10px rgba(250,204,21,.5)}
 .gm-hint{box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
-/* 14.29 */
+/* 14.30 */
 .splash-art .figwrap ellipse[ry='2.3']{transform-box:fill-box;transform-origin:center;animation:blink1424 5s infinite}
 @keyframes blink1424{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
 .splash .bg-brick:hover{filter:brightness(1.15) drop-shadow(0 0 7px #fff)}
@@ -479,7 +479,7 @@ body.no-anim .splash-art .figwrap ellipse[ry='2.3']{animation:none}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.29</div>
+<div class="splash-version">v14.30</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -642,7 +642,7 @@ body.no-anim .splash-art .figwrap ellipse[ry='2.3']{animation:none}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.29 · przemiana Szkieleta</div>
+<div class="ver">wersja 14.30 · przemiana Szkieleta</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -2793,7 +2793,7 @@ $("pf-save").addEventListener("click", async () => {
     }
     g.restore();
     if(b.defeatAge!==undefined)return;
-    hpBar(x, (b.breaking>0?yRest:y) - 112, 220, b.phase >= 3 ? b.hp : 4, b.phase >= 4 ? 5 : 4);
+    hpBar(x, (b.breaking>0?yRest:y) - 112, 220, b.phase >= 3 ? b.hp : 4, b.phase >= 3 ? b.maxHp : 4);
     g.fillStyle = "#ffffff"; g.font = "bold 11px sans-serif"; g.textAlign = "center";
     g.fillText(b.phase === 1 ? "FAZA 1: OGIEŃ" : b.phase === 2 ? "FAZA 2: RĘCE" : b.phase === 3 ? "FAZA 3: KAMIENIE" : "FAZA 4: ŁZY", x, (b.breaking>0?yRest:y) - 118);
   }
@@ -3556,7 +3556,7 @@ $("pf-save").addEventListener("click", async () => {
       st.boss = { hands: [{ bx: 62, by: -6, x: 62, y: -6, state: "idle", t: 0, tx: 0, sx: 62, sy: -6 }, { bx: W - 62, by: -6, x: W - 62, y: -6, state: "idle", t: 0, tx: 0, sx: W - 62, sy: -6 }], special: true, hp: 4, x: W / 2, phase: 1, pt: 21000, t: 0, slamT: 3000, slam: null, fireDmg: 0, boulderT: 800, itemT: 4000, roar: false, flash: 0 };
       if (st.pendingPhase === 4) startPhase4();
       if (st.pendingPhase === 2) { st.boss.phase = 2; st.boss.pt = 20000; st.boss.slamT = 2000; }
-      if (st.pendingPhase === 3) { st.boss.phase = 3; st.boss.pt = 5000; st.boss.roar = true; st.boss.hp = 4; }
+      if (st.pendingPhase === 3) { st.boss.phase = 3; st.boss.pt = 5000; st.boss.roar = true; st.boss.hp = 5; st.boss.maxHp = 5; }
       st.pendingPhase = 0;
       if(intro){st.boss.introT=0;st.boss.introNote=-1;st.items=[];st.fire=[];st.shots=[];}else say("⚠️ " + B.name + " budzi się!", 2600);
     } else {
@@ -3621,7 +3621,7 @@ $("pf-save").addEventListener("click", async () => {
   }
   function startPhase4() {
     const b = st.boss;
-    b.phase = 4; b.hp = 5; b.maxHp = 5; b.breaking = 7000; b.rise = 0; b.exT = 0;
+    b.phase = 4; b.hp = 4; b.maxHp = 4; b.breaking = 7000; b.rise = 0; b.exT = 0;
     b.tearT = 900; b.gtT = 9000; b.cryT = 800; b.dir = 1;
     st.items = st.items.filter((it) => it.heart);
     st.fire = [];
@@ -3814,7 +3814,7 @@ $("pf-save").addEventListener("click", async () => {
         h.state = "windup"; h.t = 0; h.tx = st.x; h.sx = h.x; h.sy = h.y;
         b.slamT = 2400;
       }
-      if (b.pt <= 0) { b.phase = 3; musicStart(7); b.pt = 5000; b.roar = true; b.hp = 4; playSfx("royal"); say("RYK!", 1800); }
+      if (b.pt <= 0) { b.phase = 3; musicStart(7); b.pt = 5000; b.roar = true; b.hp = 5; b.maxHp = 5; playSfx("royal"); say("RYK!", 1800); }
     } else if (b.phase === 4) {
       if (b.breaking > 0) {
         b.breaking -= dt;
@@ -4036,7 +4036,7 @@ $("pf-save").addEventListener("click", async () => {
       if (it.pu) { if (hitPlate) { applyPu(it.pu); return false; } return it.y <= H; }
       if (it.heart) { if (hitPlate) { st.lives = Math.min(3, st.lives + 1); playSfx("bubble"); return false; } return it.y <= H; }
       if(it.atom){if(hitPlate&&st.boss&&st.boss.atoms){st.boss.atoms.push({x:it.x,y:it.y+16,t:0,n:it.n,color:it.color});playSfx("bubble");return false;}return it.y<=H;}
-      if (it.gold || it.weapon) { if (hitPlate) { st.shots.push({ x: st.x, y: st.py - 30, vy: -9, c: it.weapon ? WCOL[it.weapon] : GOLD }); playSfx("shoot"); return false; } return it.y <= H; }
+      if (it.gold || it.weapon) { if (hitPlate) { st.shots.push({ x: st.x, y: st.py - 30, vy: -9, c: it.weapon ? WCOL[it.weapon] : GOLD, homing: !!(st.boss && st.boss.special && st.boss.phase === 3), weapon: it.weapon, tear: it.tear }); playSfx("shoot"); return false; } return it.y <= H; }
       if (hitPlate) {
         if (it.bad) lose(1); else if (!it.boulder) { st.score++; playSfx("plastic"); if (st.score % 8 === 0) st.speed += 0.4; }
         return false;
@@ -4054,10 +4054,10 @@ $("pf-save").addEventListener("click", async () => {
     });
 
     st.shots = st.shots.filter((p) => {
-      p.y += p.vy * k;
       const b = st.boss;
+      if(p.homing){if(!b || !b.special || b.phase !== 3)return false;const dx=b.x-p.x,dy=BOSS_Y+30-p.y,d=Math.hypot(dx,dy),step=12*k;if(d<=step || d<1){p.x=b.x;p.y=BOSS_Y+30;}else{p.x+=dx/d*step;p.y+=dy/d*step;}}else p.y += p.vy * k;
       const reach = b && (b.special ? 90 : 44);
-      if (b && Math.abs(p.x - b.x) < reach && p.y <= BOSS_Y + 40) {
+      if (b && (p.homing ? Math.hypot(p.x-b.x,p.y-(BOSS_Y+30))<1 : Math.abs(p.x - b.x) < reach && p.y <= BOSS_Y + 40)) {
         if (b.special && (b.phase < 3 || b.breaking > 0)) { burst(p.x, p.y, "#e7e5e4", 6); playSfx("snap"); return false; }
         b.hp--; b.flash = 200;
         burst(p.x, p.y, p.c[1], 14); playSfx("snap");
@@ -4202,7 +4202,7 @@ $("pf-save").addEventListener("click", async () => {
       }
       drawFlame(f.x - f.w / 2, f.y, f.w, f.h, f.c);
     });
-    st.shots.forEach((p) => { if(p.c===GOLD&&w.boss&&w.boss.look!=="skeleton"){g.save();g.translate(p.x,p.y+7);g.rotate(Math.PI);drawPolishedShot({x:0,y:-7,w:18,h:14},ts,"blackhole");g.restore();return;} g.fillStyle = "rgba(255,255,255,.4)"; g.beginPath(); g.arc(p.x, p.y + 8, 11, 0, Math.PI * 2); g.fill(); drawFlame(p.x - 9, p.y, 18, 14, p.c); });
+    st.shots.forEach((p) => { if(p.homing){g.save();g.strokeStyle=p.c[0];g.lineWidth=3;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x,p.y+22);g.stroke();g.font='24px sans-serif';g.textAlign='center';g.fillText(({sword:'⚔️',blaster:'🔫',axe:'🪓',shield:'🛡️'})[p.weapon]||'✦',p.x,p.y+8);g.restore();return;} if(p.tear){drawTear({x:p.x,y:p.y,green:true},ts);return;} if(p.c===GOLD&&w.boss&&w.boss.look!=="skeleton"){g.save();g.translate(p.x,p.y+7);g.rotate(Math.PI);drawPolishedShot({x:0,y:-7,w:18,h:14},ts,"blackhole");g.restore();return;} g.fillStyle = "rgba(255,255,255,.4)"; g.beginPath(); g.arc(p.x, p.y + 8, 11, 0, Math.PI * 2); g.fill(); drawFlame(p.x - 9, p.y, 18, 14, p.c); });
     st.parts.forEach((p) => { g.save(); g.globalAlpha = Math.max(0, Math.min(1, p.life / 500)); g.fillStyle = p.col; rr(p.x, p.y, 5, 5, 1.2); g.fill(); g.globalAlpha *= 0.45; g.fillStyle = '#ffffff'; g.fillRect(p.x + 1, p.y + 1, 2, 1); g.restore(); });
     st.rings.forEach((r) => { g.strokeStyle = (r.col || "rgba(254,215,170,") + Math.max(0, r.life / 600).toFixed(2) + ")"; g.lineWidth = 5; g.beginPath(); g.arc(r.x, r.y, r.r, 0, Math.PI * 2); g.stroke(); });
     st.bones.forEach((bn) => {
