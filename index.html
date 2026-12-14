@@ -472,7 +472,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.17</div>
+<div class="splash-version">v14.18</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -632,7 +632,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.17 · dopracowane pociski</div>
+<div class="ver">wersja 14.18 · zielona aura energii</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -3117,7 +3117,21 @@ $("pf-save").addEventListener("click", async () => {
       return;
     }
     if (it.heart) { drawBrick(it.x - it.w / 2, it.y, it.w, it.h, "#d01012"); g.fillStyle = "#fff"; g.font = "bold 14px sans-serif"; g.textAlign = "center"; g.fillText("♥", it.x, it.y + it.h - 4); return; }
-    if (it.gold) { drawFlame(it.x - it.w / 2, it.y, it.w, it.h, GOLD); return; }
+    if (it.gold) {
+      const t=performance.now(),r=13+Math.sin(t*.006)*.7;
+      g.save();g.translate(it.x,it.y+it.h/2);
+      const aura=g.createRadialGradient(0,0,r*.5,0,0,r*2.15);
+      aura.addColorStop(0,"rgba(187,247,208,.85)");aura.addColorStop(.45,"rgba(74,222,128,.55)");aura.addColorStop(1,"rgba(34,197,94,0)");
+      g.fillStyle=aura;g.beginPath();g.arc(0,0,r*2.15,0,Math.PI*2);g.fill();
+      for(let j=0;j<9;j++){
+        const a=j*Math.PI*2/9+t*.0012,fl=1+.22*Math.sin(t*.009+j*2.3);
+        g.save();g.rotate(a);g.fillStyle=j%2?"rgba(34,197,94,.48)":"rgba(134,239,172,.55)";
+        g.beginPath();g.moveTo(-r*.48,-r*.55);g.quadraticCurveTo(-r*.95,-r*1.35,r*.22,-r*1.95*fl);g.quadraticCurveTo(-r*.12,-r*1.2,r*.55,-r*.62);g.closePath();g.fill();g.restore();
+      }
+      const core=g.createRadialGradient(-r*.3,-r*.35,0,0,0,r);core.addColorStop(0,"#ffffff");core.addColorStop(.3,"#dcfce7");core.addColorStop(.68,"#4ade80");core.addColorStop(1,"#15803d");
+      g.fillStyle=core;g.shadowColor="#4ade80";g.shadowBlur=10;g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fill();g.shadowBlur=0;g.strokeStyle="#bbf7d0";g.lineWidth=1;g.stroke();
+      g.fillStyle="rgba(255,255,255,.8)";g.beginPath();g.ellipse(-r*.3,-r*.38,r*.28,r*.15,-.4,0,Math.PI*2);g.fill();g.restore();return;
+    }
     drawBrick(it.x - it.w / 2, it.y, it.w, it.h, it.col);
   }
   function drawInfShards(v, t) {
