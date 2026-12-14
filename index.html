@@ -444,7 +444,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 #gcv{border-color:#263244;box-shadow:0 0 0 2px #94a3b8,0 6px 0 #111827,0 14px 32px rgba(0,0,0,.32)}
 .wbtn{border-radius:10px}.wbtn.on{box-shadow:0 3px 0 #1d1d1b,0 0 10px rgba(250,204,21,.5)}
 .gm-hint{box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
-/* 14.28 */
+/* 14.29 */
 .splash-art .figwrap ellipse[ry='2.3']{transform-box:fill-box;transform-origin:center;animation:blink1424 5s infinite}
 @keyframes blink1424{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
 .splash .bg-brick:hover{filter:brightness(1.15) drop-shadow(0 0 7px #fff)}
@@ -479,7 +479,7 @@ body.no-anim .splash-art .figwrap ellipse[ry='2.3']{animation:none}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.28</div>
+<div class="splash-version">v14.29</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -642,7 +642,7 @@ body.no-anim .splash-art .figwrap ellipse[ry='2.3']{animation:none}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.28 · przemiana Szkieleta</div>
+<div class="ver">wersja 14.29 · przemiana Szkieleta</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -4096,13 +4096,13 @@ $("pf-save").addEventListener("click", async () => {
   function drawLavaBack(t){
     const ly=H-60;g.save();
       const back=g.createLinearGradient(0,ly-18,0,H);back.addColorStop(0,"#ffb22b");back.addColorStop(.4,"#ff7318");back.addColorStop(1,"#9b2113");g.fillStyle=back;g.fillRect(0,ly-18,W,H-ly+18);
-    for(let i=0;i<10;i++){const x=(i*93+t*.012)%(W+80)-40;g.strokeStyle="#ffcf6777";g.lineWidth=2;g.beginPath();g.ellipse(x,ly-8+i%3*8,24,3,0,Math.PI*2);g.stroke();}
+    for(let i=0;i<10;i++){const x=(i*93+t*.012)%(W+80)-40;g.strokeStyle="#ffcf6777";g.lineWidth=2;g.beginPath();g.ellipse(x,ly-8+i%3*8,24,3,0,0,Math.PI*2);g.stroke();}
     g.restore();
   }
   function drawLavaFront(age,x=W/2,impact=0){
     const ly=H-60;g.save();
       const front=g.createLinearGradient(0,ly,0,H);front.addColorStop(0,"rgba(255,176,35,.48)");front.addColorStop(.35,"rgba(255,105,16,.94)");front.addColorStop(1,"#a82517");g.fillStyle=front;g.beginPath();g.moveTo(0,H);for(let i=0;i<=W+4;i+=4)g.lineTo(i,ly+Math.sin(i*.05-age*.004)*3+Math.sin(Math.abs(i-x)*.09-age*.008)*impact*15*Math.exp(-Math.abs(i-x)/180));g.lineTo(W,H);g.closePath();g.fill();
-    for(let i=0;i<12;i++){const p=(age/2000+i*.37)%1;g.globalAlpha=Math.sin(p*Math.PI)*.65;g.strokeStyle="#ffe582";g.lineWidth=1.5;g.beginPath();g.ellipse((i*97)%W,ly+22-p*15,3+p*6,2+p*3,0,Math.PI*2);g.stroke();}
+    for(let i=0;i<12;i++){const p=(age/2000+i*.37)%1;g.globalAlpha=Math.sin(p*Math.PI)*.65;g.strokeStyle="#ffe582";g.lineWidth=1.5;g.beginPath();g.ellipse((i*97)%W,ly+22-p*15,3+p*6,2+p*3,0,0,Math.PI*2);g.stroke();}
     g.restore();
   }
   function draw(ts) {
