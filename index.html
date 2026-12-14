@@ -472,7 +472,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.9</div>
+<div class="splash-version">v14.10</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -632,7 +632,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.9 · mechaniki poziomu trudnego</div>
+<div class="ver">wersja 14.10 · pięści tylko na trudnym</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -3629,7 +3629,7 @@ $("pf-save").addEventListener("click", async () => {
     } else if (B.shot === "row") {
       const gap = Math.floor(Math.random() * 5);
       for (let i = 0; i < 5; i++) if (i !== gap) st.fire.push({ x: W * (i + 0.5) / 5, y: BOSS_Y + 30, vy: 5.0, vx: 0, w: 40, h: 16, c: B.c });
-      if (B.look === "robot") {
+      if (B.look === "robot" && hardM()) {
         b.rowN = (b.rowN || 0) + 1;
         if (b.rowN >= 3) {
           b.rowN = 0;
@@ -4084,7 +4084,7 @@ $("pf-save").addEventListener("click", async () => {
       if (target > (st.bgShown || 0)) st.bgPending = true;
       if (st.bgPending && st.items.length === 0) { st.bgShown = target; st.bgPending = false; }
     }
-    if (st.world === 2 && !st.boss && !st.keySeq) {
+    if (st.world === 2 && hardM() && !st.boss && !st.keySeq) {
       st.clawT -= dt;
       if (st.clawT <= 0 && !st.claw) { st.clawT = 15000; st.claw = { t: 0, x: st.x, hit: false }; }
     }
@@ -4150,7 +4150,7 @@ $("pf-save").addEventListener("click", async () => {
     const vIdx = (st.bgShown || 0) % INF_BG.length;
     if (w.infinite) drawBgFrame(w, ts, vIdx); else drawBgTo(w, ts, vIdx);
     if (st.boss) { g.save(); g.shadowColor = 'rgba(0,0,0,.22)'; g.shadowBlur = 3; g.shadowOffsetY = 2; drawBoss(st.boss, ts); g.restore(); }
-    if(st.boss && w.boss && w.boss.look==="robot"){
+    if(st.boss && w.boss && w.boss.look==="robot" && hardM()){
       const b=st.boss;drawMHand(b.mh&&b.mh[0],ts,b,-1);drawMHand(b.mh&&b.mh[1],ts,b,1);
     }
     if (st.boss && st.boss.chS === "warn") {
