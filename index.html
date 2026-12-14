@@ -472,7 +472,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.7</div>
+<div class="splash-version">v14.8</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -632,7 +632,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.7 · chwytak fabryczny</div>
+<div class="ver">wersja 14.8 · wysuwane pięści robota</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -3023,27 +3023,33 @@ $("pf-save").addEventListener("click", async () => {
     g.globalAlpha=.65+.35*Math.sin(t/160);g.fillStyle=light;g.shadowColor=light;g.shadowBlur=6;g.fillRect(-20,3,40,2);
     g.restore();
   }
-  function drawMHand(h,t) {
-    if(h.state==="idle")return;
+  function drawMHand(h,t,b,side) {
     g.save();
-    if(h.state==="windup"){
-      const pulse=.5+.5*Math.sin(t/180);
-      g.strokeStyle="rgba(239,68,68,"+(.6+.4*pulse).toFixed(2)+")";g.lineWidth=4;
-      g.setLineDash([8,6]);g.lineDashOffset=-t/55;g.beginPath();g.ellipse(h.tx,PLATE_Y+6,48,12,0,0,Math.PI*2);g.stroke();g.setLineDash([]);g.lineDashOffset=0;
-      g.fillStyle="#fef08a";g.font="bold 16px sans-serif";g.textAlign="center";g.fillText("⚠",h.tx,PLATE_Y-40);
+    const ax=b.x+side*38,ay=BOSS_Y+13,sc=.48;
+    const dockX=b.x+side*55,dockY=BOSS_Y+8;
+    let x=dockX,y=dockY;
+    if(h&&h.state!=="idle"){
+      const p=h.state==="windup"?Math.min(1,h.t/950):h.state==="strike"?Math.min(1,h.t/340):h.state==="hold"?1:Math.max(0,1-h.t/600);
+      const e=p*p*(3-2*p);
+      if(h.state==="windup"){
+        x=dockX+(h.x-dockX)*e*.25;y=dockY-8*e;
+        g.strokeStyle="rgba(239,68,68,.85)";g.lineWidth=3;g.setLineDash([8,6]);g.lineDashOffset=-t/55;
+        g.beginPath();g.ellipse(h.tx,PLATE_Y+6,48,12,0,0,Math.PI*2);g.stroke();g.setLineDash([]);g.lineDashOffset=0;
+        g.fillStyle="#fef08a";g.font="bold 16px sans-serif";g.textAlign="center";g.fillText("⚠",h.tx,PLATE_Y-40);
+      }else if(h.state==="strike"){const f=e;x=dockX+(h.x-dockX)*f;y=dockY-8+(PLATE_Y-35-dockY+8)*f;}
+      else if(h.state==="hold"){x=h.x;y=PLATE_Y-35;}
+      else {const f=1-Math.pow(1-Math.min(1,h.t/600),3);x=h.sx+(dockX-h.sx)*f;y=PLATE_Y-35+(dockY-(PLATE_Y-35))*f;}
     }
-    const x=h.x,y=h.y;
-    if(y>-80){
-      const shaft=g.createLinearGradient(x-12,0,x+12,0);shaft.addColorStop(0,"#1e293b");shaft.addColorStop(.3,"#94a3b8");shaft.addColorStop(.48,"#f8fafc");shaft.addColorStop(.7,"#64748b");shaft.addColorStop(1,"#1e293b");
-      g.fillStyle=shaft;g.strokeStyle="#111827";g.lineWidth=2;g.fillRect(x-9,-80,18,y+80);g.strokeRect(x-9,-80,18,y+80);
-      for(let j=0;j<2;j++){const xx=x+(j?1:-1)*15;g.fillStyle="#334155";g.fillRect(xx-3,-80,6,y+80);g.fillStyle="#94a3b8";g.fillRect(xx-1,-80,2,y+80);}
-      for(let yy=y-20;yy>-20;yy-=27){g.fillStyle="#334155";rr(x-13,yy,26,8,3);g.fill();g.stroke();g.fillStyle="#cbd5e1";g.fillRect(x-10,yy+1,20,2);}
-    }
-    if(h.state==="strike"||h.state==="retract"){
-      const dir=h.state==="strike"?-1:1;
-      for(let i=0;i<4;i++){g.globalAlpha=.12;g.strokeStyle="#e2e8f0";g.lineWidth=2;g.beginPath();g.moveTo(x-31+i*20,y+dir*12);g.lineTo(x-31+i*20,y+dir*35);g.stroke();}g.globalAlpha=1;
-    }
-    drawFistHand(x,y,1,h,t);
+    const dx=x-ax,dy=y-ay,len=Math.hypot(dx,dy);
+    g.save();g.translate(ax,ay);g.rotate(Math.atan2(dy,dx));
+    g.strokeStyle="#111827";g.lineWidth=9;g.lineCap="round";g.beginPath();g.moveTo(0,0);g.lineTo(len,0);g.stroke();
+    g.strokeStyle="#94a3b8";g.lineWidth=5;g.stroke();
+    g.strokeStyle="#e2e8f0";g.lineWidth=1.5;g.beginPath();g.moveTo(0,-1);g.lineTo(len,-1);g.stroke();
+    for(let i=12;i<len-8;i+=16){g.fillStyle="#334155";g.fillRect(i,-5,5,10);g.fillStyle="#cbd5e1";g.fillRect(i,-4,1,8);}
+    g.restore();
+    g.fillStyle="#475569";g.strokeStyle="#111827";g.lineWidth=2;g.beginPath();g.arc(ax,ay,9,0,Math.PI*2);g.fill();g.stroke();
+    g.fillStyle="#fbbf24";g.beginPath();g.arc(ax,ay,3,0,Math.PI*2);g.fill();
+    drawFistHand(x,y,sc,h||{state:"hold",t:0},t);
     g.restore();
   }
   function updateMHand(h, dt) {
@@ -4144,7 +4150,9 @@ $("pf-save").addEventListener("click", async () => {
     const vIdx = (st.bgShown || 0) % INF_BG.length;
     if (w.infinite) drawBgFrame(w, ts, vIdx); else drawBgTo(w, ts, vIdx);
     if (st.boss) { g.save(); g.shadowColor = 'rgba(0,0,0,.22)'; g.shadowBlur = 3; g.shadowOffsetY = 2; drawBoss(st.boss, ts); g.restore(); }
-    if (st.boss && st.boss.mh) st.boss.mh.forEach((h) => drawMHand(h, ts));
+    if(st.boss && w.boss && w.boss.look==="robot"){
+      const b=st.boss;drawMHand(b.mh&&b.mh[0],ts,b,-1);drawMHand(b.mh&&b.mh[1],ts,b,1);
+    }
     if (st.boss && st.boss.chS === "warn") {
       const bb = st.boss, pulse = 0.5 + 0.5 * Math.sin(ts / 80);
       g.strokeStyle = "rgba(239,68,68," + (0.5 + 0.5 * pulse).toFixed(2) + ")"; g.lineWidth = 3; g.setLineDash([10, 8]);
@@ -4237,7 +4245,7 @@ $("pf-save").addEventListener("click", async () => {
         g.fillStyle=rod;g.strokeStyle="#111827";g.lineWidth=2;g.fillRect(x-11,-40,22,cy+40);g.strokeRect(x-11,-40,22,cy+40);
         for(let yy=cy-35;yy>-20;yy-=30){g.fillStyle="#475569";rr(x-15,yy,30,9,3);g.fill();g.stroke();}
       }
-      drawFlatHand(c.x,cy,1.25,c.t);
+      drawFistHand(c.x-35,cy-40,2.1,{state:"hold",t:0},ts);
       g.restore();
     }
     drawKeySeq(ts);
