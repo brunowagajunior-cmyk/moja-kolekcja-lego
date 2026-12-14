@@ -444,6 +444,13 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 #gcv{border-color:#263244;box-shadow:0 0 0 2px #94a3b8,0 6px 0 #111827,0 14px 32px rgba(0,0,0,.32)}
 .wbtn{border-radius:10px}.wbtn.on{box-shadow:0 3px 0 #1d1d1b,0 0 10px rgba(250,204,21,.5)}
 .gm-hint{box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+/* 14.24 */
+.splash-art .figwrap ellipse[ry='2.3']{transform-box:fill-box;transform-origin:center;animation:blink1424 5s infinite}
+@keyframes blink1424{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
+.splash .bg-brick:hover{filter:brightness(1.15) drop-shadow(0 0 7px #fff)}
+.splash .rayfx{filter:drop-shadow(0 0 12px #fff5a0)}
+@media(prefers-reduced-motion:reduce){.splash-art .figwrap ellipse[ry='2.3']{animation:none}}
+body.no-anim .splash-art .figwrap ellipse[ry='2.3']{animation:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -472,7 +479,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.23</div>
+<div class="splash-version">v14.24</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -487,7 +494,8 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 </div>
 <svg class='splash-art' viewBox='0 0 300 200' width='280' aria-hidden='true'>
     <defs>
-      <radialGradient id='aura'>
+      <linearGradient id='gold1424' x1='0%' y1='0%' x2='100%' y2='80%'><stop stop-color='#a65b08'/><stop offset='.24' stop-color='#ffdf55'/><stop offset='.43' stop-color='#fff9bd'/><stop offset='.62' stop-color='#f6b916'/><stop offset='1' stop-color='#a65b08'/></linearGradient>
+<radialGradient id='aura'>
         <stop offset='0' stop-color='#fffbd0' stop-opacity='.95'/>
         <stop offset='.5' stop-color='#ffe866' stop-opacity='.5'/>
         <stop offset='1' stop-color='#ffd500' stop-opacity='0'/>
@@ -521,6 +529,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 <rect x='72' y='126' width='26' height='14' rx='3' fill='#1f3a6e' stroke='#1d1d1b' stroke-width='1.2'/>
 <rect x='81' y='91' width='8' height='7' fill='#ffd500' stroke='#1d1d1b' stroke-width='1'/>
 <rect x='71' y='95' width='28' height='40' rx='3' fill='#1f3a6e' stroke='#1d1d1b' stroke-width='1.6'/>
+<path d='M75 111 H95 M75 125 H95' stroke='#7796cf' opacity='.65' stroke-width='1.5'/><rect x='87' y='101' width='8' height='6' rx='1' fill='#cbd5e1'/>
 <circle cx='82' cy='104' r='2.4' fill='#ffd500' stroke='#1d1d1b' stroke-width='.8'/>
 <path d='M70 100 L63 116' stroke='#1d1d1b' stroke-width='7.5' stroke-linecap='round'/><path d='M70 100 L63 116' stroke='#1f3a6e' stroke-width='5.6' stroke-linecap='round'/>
 <path d='M100 100 L118 92' stroke='#1d1d1b' stroke-width='7.5' stroke-linecap='round'/><path d='M100 100 L112 95' stroke='#1f3a6e' stroke-width='5.6' stroke-linecap='round'/>
@@ -538,7 +547,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 <rect x='85.5' y='136' width='9.5' height='52' rx='2' fill='#1f3a6e' stroke='#1d1d1b' stroke-width='1.2'/>
 <rect x='72' y='126' width='26' height='14' rx='3' fill='#1f3a6e' stroke='#1d1d1b' stroke-width='1.2'/>
 <rect x='81' y='91' width='8' height='7' fill='#ffd500' stroke='#1d1d1b' stroke-width='1'/>
-<rect x='71' y='95' width='28' height='40' rx='3' fill='#ff7a1a' stroke='#1d1d1b' stroke-width='1.6'/>
+<rect x='71' y='95' width='28' height='40' rx='3' fill='#ff7a1a' stroke='#1d1d1b' stroke-width='1.6'/><path d='M73 105 L97 125 M97 105 L73 125' stroke='#fff3a0' stroke-width='3'/>
 
 <path d='M70 100 L63 116' stroke='#1d1d1b' stroke-width='7.5' stroke-linecap='round'/><path d='M70 100 L63 116' stroke='#1f3a6e' stroke-width='5.6' stroke-linecap='round'/>
 <path d='M100 100 L118 92' stroke='#1d1d1b' stroke-width='7.5' stroke-linecap='round'/><path d='M100 100 L112 95' stroke='#1f3a6e' stroke-width='5.6' stroke-linecap='round'/>
@@ -556,9 +565,10 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
         <path d='M124 50 Q106 50 108 66 Q110 80 126 80' fill='none' stroke='#ffd500' stroke-width='4' stroke-linecap='round'/>
         <path d='M124 50 Q106 50 108 66 Q110 80 126 80' fill='none' stroke='#1d1d1b' stroke-width='9' stroke-linecap='round' transform='matrix(-1 0 0 1 300 0)'/>
         <path d='M124 50 Q106 50 108 66 Q110 80 126 80' fill='none' stroke='#ffd500' stroke-width='4' stroke-linecap='round' transform='matrix(-1 0 0 1 300 0)'/>
-        <path d='M124 40 H176 V70 Q176 96 150 98 Q124 96 124 70 Z' fill='#ffd500' stroke='#1d1d1b' stroke-width='3'/>
+        <path d='M124 40 H176 V70 Q176 96 150 98 Q124 96 124 70 Z' fill='url(#gold1424)' stroke='#1d1d1b' stroke-width='3'/>
         <path d='M134 52 Q134 74 150 84' fill='none' stroke='#fff3a0' stroke-width='4' stroke-linecap='round'/>
-        <rect x='142' y='98' width='16' height='12' fill='#ffd500' stroke='#1d1d1b' stroke-width='2'/>
+        <path d='M150 55 l3 7 8 1 -6 5 2 8 -7 -4 -7 4 2 -8 -6 -5 8 -1 Z' fill='#fff4a8' stroke='#a65b08'/>
+<rect x='142' y='98' width='16' height='12' fill='#ffd500' stroke='#1d1d1b' stroke-width='2'/>
         <rect x='128' y='110' width='44' height='12' rx='2' fill='#1d1d1b'/>
       </g>
     </g>
@@ -632,7 +642,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.23 · przemiana Szkieleta</div>
+<div class="ver">wersja 14.24 · przemiana Szkieleta</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -2700,7 +2710,12 @@ $("pf-save").addEventListener("click", async () => {
   function drawSkeleton(b, t) {
     const jit = b.phase >= 4 && !b.breaking && !b.rise ? Math.sin(t / 45) * 1.6 : 0;
     const yRest = BOSS_Y + 30, yLow = PLATE_Y - 70;
-    const x = b.x + jit, y = b.rise > 0 ? yLow + (yRest - yLow) * (1 - b.rise / 1300) : yRest;
+    const x = b.x + jit;
+    const age=b.breaking>0?7000-b.breaking:0;
+    const smooth=p=>{p=Math.max(0,Math.min(1,p));return p*p*(3-2*p);};
+    const sink=b.breaking>0?smooth((age-800)/3600)*(1-smooth((age-5100)/1900)):0;
+    const lavaY=H-12;
+    const y = b.breaking>0?yRest+(lavaY+145-yRest)*sink:b.rise > 0 ? yLow + (yRest - yLow) * (1 - b.rise / 1300) : yRest;
     const breakT=b.phase>=4?7000-(b.breaking||0):0, heat=b.phase<4?1:Math.max(0,1-breakT/2400);
     if (b.phase < 4 || b.breaking > 0) b.hands.forEach((h) => {
       if (h.state === "windup") {
@@ -2717,18 +2732,13 @@ $("pf-save").addEventListener("click", async () => {
         for (let k = -1; k <= 1; k++) { const x = h.tx + k * 40; g.beginPath(); g.moveTo(x, PLATE_Y - 170); g.lineTo(x, PLATE_Y - 20); g.stroke(); }
       }
       if (b.breaking > 0) {
-        const side=h.bx<W/2?-1:1;
-        if(breakT<450){bigHand(h.x+Math.sin(t/24)*3,h.y,1.15,h);}
-        else for(let j=0;j<13;j++){
-          const age=Math.max(0,breakT-450-j*45),p=Math.min(1,age/2300),fall=p*p;
-          const sx=h.x+(j%4-1.5)*29,sy=h.y+Math.floor(j/4)*34,xx=sx+side*(20+j*3)*p,yy=sy+(H-8-sy)*fall;
-          g.save();g.translate(xx,yy);g.rotate(side*p*(2+j*.4));g.fillStyle=j%2?"#d4c2a2":"#fff4d5";g.strokeStyle="#60463b";g.lineWidth=2;
-          if(p<1){g.beginPath();g.moveTo(-13,-12);g.lineTo(12,-15);g.lineTo(15,4);g.lineTo(3,14);g.lineTo(-4,7);g.lineTo(-14,12);g.closePath();g.fill();g.stroke();}
-          g.restore();
-          if(p>=1&&age<2850){const q=(age-2300)/550;g.save();g.globalAlpha=1-q;g.strokeStyle="#fde047";g.lineWidth=2;g.beginPath();g.ellipse(xx,H-9,8+q*25,3+q*5,0,0,Math.PI*2);g.stroke();for(let k=0;k<5;k++){g.fillStyle="#fb923c";g.beginPath();g.arc(xx+(k-2)*q*12,H-9-Math.sin(q*Math.PI)*(15+k*4),3,0,Math.PI*2);g.fill();}g.restore();}
-        }
+        const p=Math.min(1,breakT/1100);
+        if(p<1){g.save();g.globalAlpha=1-p;bigHand(h.x,h.y,1.15,h);g.restore();}
+        if(breakT<2300){const q=breakT/2300;g.save();g.globalAlpha=(1-q)*.8;g.strokeStyle="#fbbf24";g.lineWidth=4;g.beginPath();g.arc(h.x,h.y,25+q*100,0,Math.PI*2);g.stroke();g.restore();}
       } else bigHand(h.x, h.y, 1.15,h);
     });
+    g.save();
+    if(b.breaking>0){g.beginPath();g.rect(0,0,W,lavaY);g.clip();}
     g.strokeStyle = "#1d1d1b"; g.lineWidth = 3;
     const skull = g.createRadialGradient(x - 30, y - 30, 10, x, y, 140);
     skull.addColorStop(0, "#fff7ed"); skull.addColorStop(.45,"#e7e5e4"); skull.addColorStop(.8,"#a8a29e"); skull.addColorStop(1, "#57534e");
@@ -2740,7 +2750,7 @@ $("pf-save").addEventListener("click", async () => {
       if(side===-1&&breakT>=850){g.lineTo(-111,-67);g.lineTo(-103,-76);g.lineTo(-115,-82);g.lineTo(-98,-88);}
       else{g.quadraticCurveTo(side*145,-66,side*137,-116);g.quadraticCurveTo(side*113,-87,side*65,-79);}
       g.lineTo(side*65,-79);g.closePath();g.fill();g.stroke();}
-    if(breakT>=850&&breakT<3450){const p=Math.min(1,(breakT-850)/2300);g.save();g.translate(-116-45*p,-91+(H-y+83)*p*p);g.rotate(-p*3);g.fillStyle="#c8b69b";g.beginPath();g.moveTo(-21,-25);g.quadraticCurveTo(-25,0,-1,15);g.lineTo(7,5);g.lineTo(0,-3);g.quadraticCurveTo(-13,-9,-21,-25);g.fill();g.stroke();g.restore();}
+
 
     g.fillStyle=b.flash>0?"#fff":skull;g.beginPath();g.moveTo(-90,-80);g.quadraticCurveTo(0,-110,90,-80);g.lineTo(128,-42);g.lineTo(132,10);g.lineTo(105,52);g.lineTo(78,61);g.lineTo(65,85);g.lineTo(-65,85);g.lineTo(-78,61);g.lineTo(-105,52);g.lineTo(-132,10);g.lineTo(-128,-42);g.closePath();g.fill();g.stroke();g.restore();
     g.strokeStyle = "#57534e"; g.lineWidth = 2;
@@ -2781,9 +2791,11 @@ $("pf-save").addEventListener("click", async () => {
       g.moveTo(x - 40, y - 30); g.lineTo(x - 20 * prog - 40 + 20, y - 10); g.stroke();
       g.globalAlpha = 1;
     }
-    hpBar(x, y - 112, 220, b.phase >= 3 ? b.hp : 4, b.phase >= 4 ? 5 : 4);
+    g.restore();
+    if(b.breaking>0&&sink>.25){g.save();g.globalAlpha=Math.min(1,sink*2);const glow=g.createLinearGradient(0,lavaY-7,0,H);glow.addColorStop(0,"#fff4a0");glow.addColorStop(.4,"#fb923c");glow.addColorStop(1,"#b91c1c");g.fillStyle=glow;g.beginPath();g.moveTo(0,H);g.lineTo(0,lavaY);for(let i=0;i<=W;i+=8)g.lineTo(i,lavaY+Math.sin(i/18+t/140)*3);g.lineTo(W,H);g.closePath();g.fill();g.restore();}
+    hpBar(x, (b.breaking>0?yRest:y) - 112, 220, b.phase >= 3 ? b.hp : 4, b.phase >= 4 ? 5 : 4);
     g.fillStyle = "#ffffff"; g.font = "bold 11px sans-serif"; g.textAlign = "center";
-    g.fillText(b.phase === 1 ? "FAZA 1: OGIEŃ" : b.phase === 2 ? "FAZA 2: RĘCE" : b.phase === 3 ? "FAZA 3: KAMIENIE" : "FAZA 4: ŁZY", x, y - 118);
+    g.fillText(b.phase === 1 ? "FAZA 1: OGIEŃ" : b.phase === 2 ? "FAZA 2: RĘCE" : b.phase === 3 ? "FAZA 3: KAMIENIE" : "FAZA 4: ŁZY", x, (b.breaking>0?yRest:y) - 118);
   }
   function drawBoss(b, t) {
     const look = W_().boss.look;
@@ -3721,10 +3733,10 @@ $("pf-save").addEventListener("click", async () => {
     st.fire = [];
     b.hands.forEach((h) => {
       h.state = "idle";
-      for (let j = 0; j < 14; j++) st.parts.push({ x: h.bx, y: 40 + Math.random() * 60, vx: (Math.random() - 0.5) * 6, vy: -2 - Math.random() * 5, life: 1200, col: "#d6d3d1" });
+      for (let j = 0; j < 14; j++) st.parts.push({ x: h.bx, y: 40 + Math.random() * 60, vx: (Math.random() - 0.5) * 6, vy: -2 - Math.random() * 5, life: 1200, col: "#fbbf24" });
     });
     musicStart(8);
-    say("💥 Ręce pękają!", 2200);
+    say("💥 Przemiana Szkieleta!", 2200);
   }
   function skeletonDefeat() {
     st.boss = null;
@@ -3921,7 +3933,7 @@ $("pf-save").addEventListener("click", async () => {
           st.blasts.push({ x: ex, y: ey, life: 480, max: 480, txt: ["BUM!", "BOOM!", "KRAK!"][Math.floor(Math.random() * 3)] });
           st.quake = 700; st.flash = 120;
           for (let j = 0; j < 6; j++) st.smoke.push({ x: ex + (Math.random() - 0.5) * 60, y: ey + (Math.random() - 0.5) * 30, r: 30 + Math.random() * 30, life: 4200, max: 4200, vx: (Math.random() - 0.5) * 0.6, vy: -0.25 - Math.random() * 0.3 });
-          if (Math.random() < 0.6) for (let i = 0; i < 3; i++) st.parts.push({ x: b.x + (Math.random() - 0.5) * 160, y: BOSS_Y + 40 + Math.random() * 40, vx: (Math.random() - 0.5) * 5, vy: -3 - Math.random() * 4, life: 900, col: "#e7e5e4" });
+          if (Math.random() < 0.6) for (let i = 0; i < 3; i++) st.parts.push({ x: b.x + (Math.random() - 0.5) * 160, y: BOSS_Y + 40 + Math.random() * 40, vx: (Math.random() - 0.5) * 5, vy: -3 - Math.random() * 4, life: 900, col: "#fb923c" });
         }
         if (b.breaking <= 0) { b.breaking = 0; b.rise = 0; say("🔥 Szkielet wraca!", 1800); }
         return;
@@ -4277,6 +4289,8 @@ $("pf-save").addEventListener("click", async () => {
     st.blasts.forEach((bl) => {
       const p = 1 - bl.life / bl.max, R = 20 + p * 70, a = Math.max(0, bl.life / bl.max);
       g.save(); g.globalAlpha = a; g.translate(bl.x, bl.y);
+      g.save();g.globalAlpha=a*.65;g.strokeStyle="#fff3a0";g.lineWidth=3;g.beginPath();g.arc(0,0,R*(1.1+p*.5),0,Math.PI*2);g.stroke();
+      for(let j=0;j<12;j++){const ang=j*Math.PI/6;g.strokeStyle=j%2?"#fbbf24":"#fff7ed";g.beginPath();g.moveTo(Math.cos(ang)*R,Math.sin(ang)*R);g.lineTo(Math.cos(ang)*R*(1.2+p*.5),Math.sin(ang)*R*(1.2+p*.5));g.stroke();}g.restore();
       g.beginPath();
       for (let i = 0; i < 16; i++) { const ang = i * Math.PI / 8, rad = i % 2 ? R * 0.55 : R; g.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad); }
       g.closePath(); g.fillStyle = "#fb923c"; g.fill(); g.strokeStyle = "#1d1d1b"; g.lineWidth = 4; g.stroke();
