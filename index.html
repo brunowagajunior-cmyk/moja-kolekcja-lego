@@ -472,7 +472,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.12</div>
+<div class="splash-version">v14.13</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -632,7 +632,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.12 · stały wir grawitacyjny</div>
+<div class="ver">wersja 14.13 · narastający wir</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -3969,10 +3969,16 @@ $("pf-save").addEventListener("click", async () => {
     else if (!b.vortexPhase && (!b.chS || b.chS === "idle")) { b.x += b.dir * 1.6 * k; if (b.x < 70 || b.x > W - 70) b.dir *= -1; }
     const hardBH=B.look==="blackhole"&&hardM();
     if(hardBH){
-      if(!b.vortexPhase){b.vortexPhase="pull";b.vortexT=0;b.asteroidT=0;st.fire=[];st.bh=[];}
-      b.x=W/2;b.cy=(PLATE_Y+50)/2;
-      b.vortexT+=dt;b.asteroidT-=dt;
-      if(b.asteroidT<=0){b.asteroidT=650;const z=32+Math.random()*18;st.fire.push({asteroid:true,x:25+Math.random()*(W-50),y:-z,w:z,h:z,vx:(Math.random()-.5)*1.5,vy:6+Math.random()*2.2,c:["#fb923c","#64748b"]});}
+      if(!b.vortexPhase){b.vortexPhase="enter";b.vortexT=0;b.vortexX=b.x;st.fire=[];st.bh=[];}
+      b.vortexT+=dt;
+      if(b.vortexPhase==="enter"){
+        const p=Math.min(1,b.vortexT/1800),e=p*p*(3-2*p);
+        b.x=b.vortexX+(W/2-b.vortexX)*e;b.cy=BOSS_Y+10+((PLATE_Y+50)/2-BOSS_Y-10)*e;
+        if(p>=1){b.vortexPhase="pull";b.vortexT=0;b.asteroidT=0;}
+      }else{
+        b.x=W/2;b.cy=(PLATE_Y+50)/2;b.asteroidT-=dt;
+        if(b.vortexT>=1000&&b.asteroidT<=0){b.asteroidT=650;const z=32+Math.random()*18;st.fire.push({asteroid:true,x:25+Math.random()*(W-50),y:-z,w:z,h:z,vx:(Math.random()-.5)*1.5,vy:6+Math.random()*2.2,c:["#fb923c","#64748b"]});}
+      }
     }
     if(!b.vortexPhase){b.volley -= dt;if (b.volley <= 0) { b.volley = B.interval; bossShoot(); }}
     if (B.look === "blackhole" && medium() && !hardM()) {
@@ -4017,8 +4023,8 @@ $("pf-save").addEventListener("click", async () => {
     if (bhFight) {
       const bx = st.boss.x, by = st.boss.cy || BOSS_Y + 10;
       let dx = bx - st.x, dy = by - st.py, d = Math.hypot(dx, dy);
-      if (d < 30) { st.lives = 0; say("☠ Wciągnęła Cię czarna dziura!", 3000); endGame(); return; }
-      if(st.boss.vortexPhase==="pull" && d>0){const force=Math.min(11,7+180/(d+25))*k;const px=dx/d*force,py=dy/d*force;st.x+=px;st.py+=py;st.tx+=px*.65;st.ty+=py*.65;} else if (d < 260) { const f = 0.06 * (1 + 200 / (d + 30)) * k; st.x += dx * f; st.py += dy * f; }
+      if (d < 30 && !(hardM() && st.boss.vortexPhase!=="pull")) { st.lives = 0; say("☠ Wciągnęła Cię czarna dziura!", 3000); endGame(); return; }
+      if(st.boss.vortexPhase==="pull" && d>0){const p=Math.min(1,st.boss.vortexT/3000),force=Math.min(11,7+180/(d+25))*k*p*p*(3-2*p);const px=dx/d*force,py=dy/d*force;st.x+=px;st.py+=py;st.tx+=px*.65;st.ty+=py*.65;} else if (!hardM() && d < 260) { const f = 0.06 * (1 + 200 / (d + 30)) * k; st.x += dx * f; st.py += dy * f; }
     }
     st.bh.forEach((h) => {
       h.y += h.vy * k;
@@ -4156,7 +4162,7 @@ $("pf-save").addEventListener("click", async () => {
     const vIdx = (st.bgShown || 0) % INF_BG.length;
     if (w.infinite) drawBgFrame(w, ts, vIdx); else drawBgTo(w, ts, vIdx);
     if(st.boss&&st.boss.vortexPhase==="pull"){
-      const b=st.boss;g.save();g.lineCap="round";
+      const b=st.boss;g.save();g.lineCap="round";const p=Math.min(1,b.vortexT/3000);g.globalAlpha=p*p*(3-2*p);
       for(let j=0;j<46;j++){
         const a=j*2.399+ts*.0005,r=42+((j*79-ts*.19)%420+420)%420;
         const x=b.x+Math.cos(a)*r,y=b.cy+Math.sin(a)*r;
