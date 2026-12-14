@@ -472,7 +472,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.18</div>
+<div class="splash-version">v14.19</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -632,7 +632,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.18 · zielona aura energii</div>
+<div class="ver">wersja 14.19 · wejście Szkieleta</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -3662,15 +3662,15 @@ $("pf-save").addEventListener("click", async () => {
     const w = W_(), B = w.boss;
     st.items = st.items.filter((it) => it.heart);
     st.bh = []; st.bhT = 1500;
-    playSfx("royal");
-    musicStart(B.special ? 5 : st.world);
+    const intro=B.special&&!st.pendingPhase;
+    if(intro){ambStop();musicStop();}else{playSfx("royal");musicStart(B.special ? 5 : st.world);}
     if (B.special) {
       st.boss = { hands: [{ bx: 62, by: -6, x: 62, y: -6, state: "idle", t: 0, tx: 0, sx: 62, sy: -6 }, { bx: W - 62, by: -6, x: W - 62, y: -6, state: "idle", t: 0, tx: 0, sx: W - 62, sy: -6 }], special: true, hp: 4, x: W / 2, phase: 1, pt: 21000, t: 0, slamT: 3000, slam: null, fireDmg: 0, boulderT: 800, itemT: 4000, roar: false, flash: 0 };
       if (st.pendingPhase === 4) startPhase4();
       if (st.pendingPhase === 2) { st.boss.phase = 2; st.boss.pt = 20000; st.boss.slamT = 2000; }
       if (st.pendingPhase === 3) { st.boss.phase = 3; st.boss.pt = 5000; st.boss.roar = true; st.boss.hp = 4; }
       st.pendingPhase = 0;
-      say("⚠️ " + B.name + " budzi się!", 2600);
+      if(intro){st.boss.introT=0;st.boss.introNote=-1;st.items=[];st.fire=[];st.shots=[];}else say("⚠️ " + B.name + " budzi się!", 2600);
     } else {
       st.boss = { hp: B.hp + (medium() ? 1 : 0), maxHp: B.hp + (medium() ? 1 : 0), x: W / 2, dir: 1, t: 0, volley: B.interval, flash: 0, reload: 0, left: 3 };
       if(B.look==="blackhole"&&hardM()){st.boss.hp=5;st.boss.maxHp=5;st.boss.atomN=0;st.boss.atoms=[];st.ammoT=2500;}
@@ -4031,6 +4031,12 @@ $("pf-save").addEventListener("click", async () => {
     if (w.mech === "slippery" && hardM()) { st.vx = st.vx * 0.93 + (st.tx - st.x) * 0.025 * k; st.x += st.vx * k; }
     else st.x += (st.tx - st.x) * Math.min(1, 0.35 * k);
     st.x = Math.max(pw, Math.min(W - pw, st.x));
+    if(st.boss&&st.boss.introT!==undefined){
+      const b=st.boss;b.introT+=dt;
+      if(b.introT>=17000){delete b.introT;delete b.introNote;musicStart(5);}
+      else if(b.introT>=5000){const n=Math.floor((b.introT-5000)/750);if(n!==b.introNote){b.introNote=n;const a=audio(),f=[55,65.41,58.27,49,55,73.42,58.27,49][n%8];tone(a,"sine",f,f,a.currentTime,.65,.045);tone(a,"triangle",f*2,f*2,a.currentTime,.55,.018);}}
+      return;
+    }
     const bhFight = isBH();
     if (bhFight) {
       if (keys.ArrowUp || keys.w) st.ty -= 6 * k;
@@ -4214,6 +4220,19 @@ $("pf-save").addEventListener("click", async () => {
         g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(b.x+Math.cos(a+.13)*Math.max(32,r-20),b.cy+Math.sin(a+.13)*Math.max(32,r-20),b.x+Math.cos(a+.22)*Math.max(30,r-46),b.cy+Math.sin(a+.22)*Math.max(30,r-46));g.stroke();
       }
       g.fillStyle="#e9d5ff";g.font="bold 16px sans-serif";g.textAlign="center";g.fillText("WIR GRAWITACYJNY",W/2,80);g.restore();
+    }
+    if(st.boss&&st.boss.introT!==undefined){
+      const b=st.boss,t=b.introT,clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>x*x*(3-2*x);
+      if(t>=5000){
+        g.save();g.globalAlpha=smooth(clamp((t-5000)/2000))*(1-smooth(clamp((t-16000)/1000)));
+        g.fillStyle="#790b12";g.fillRect(0,0,W,H);g.restore();
+        if(t>=7000){
+          const p=smooth(clamp((t-7000)/6000)),reveal=smooth(clamp((t-13000)/3000));
+          g.save();g.translate(Math.sin(ts/43)*2.1*(1-reveal),-220*(1-p)+Math.sin(ts/61)*1.5*(1-reveal));
+          g.filter="brightness("+reveal+")";drawSkeleton(b,ts);g.restore();
+        }
+      }
+      drawPlayer();g.restore();return;
     }
     if (st.boss) { g.save(); g.shadowColor = 'rgba(0,0,0,.22)'; g.shadowBlur = 3; g.shadowOffsetY = 2; drawBoss(st.boss, ts); g.restore(); }
     if(st.boss && w.boss && w.boss.look==="robot" && hardM()){
