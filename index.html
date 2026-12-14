@@ -472,7 +472,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.8</div>
+<div class="splash-version">v14.9</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -632,7 +632,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.8 · wysuwane pięści robota</div>
+<div class="ver">wersja 14.9 · mechaniki poziomu trudnego</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -3612,7 +3612,7 @@ $("pf-save").addEventListener("click", async () => {
   function spawnNormal() {
     const w = W_();
     if (st.world === 3 && hardM() && !st.boss && Math.random() < 0.11) { st.items.push({ bh: true, bad: true, x: 30 + Math.random() * (W - 60), y: -20, w: 36, h: 36, vy: st.speed * 1.0 + 0.4 }); return; }
-    if (st.world === 0 && !st.boss && Math.random() < 0.025) { st.items.push({ web: true, x: 30 + Math.random() * (W - 60), y: -20, w: 30, h: 26, vy: st.speed * 1.3 + 0.9 }); return; }
+    if (st.world === 0 && hardM() && !st.boss && Math.random() < 0.025) { st.items.push({ web: true, x: 30 + Math.random() * (W - 60), y: -20, w: 30, h: 26, vy: st.speed * 1.3 + 0.9 }); return; }
     if (w.infinite && st.score >= st.puAt) { st.puAt = st.score + (w.lastOne ? 50 : 75) + (Math.random() * 20 - 10); spawnPu(); return; }
     const bad = Math.random() < w.bad;
     const it = { x: 20 + Math.random() * (W - 40), y: -20, w: 30, h: 18, vy: (st.speed + Math.random()) * w.fall, col: bad ? "#1d1d1b" : BRICK_COLORS[Math.floor(Math.random() * BRICK_COLORS.length)], bad };
@@ -3969,7 +3969,7 @@ $("pf-save").addEventListener("click", async () => {
     else if (!b.chS || b.chS === "idle") { b.x += b.dir * 1.6 * k; if (b.x < 70 || b.x > W - 70) b.dir *= -1; }
     b.volley -= dt;
     if (b.volley <= 0) { b.volley = B.interval; bossShoot(); }
-    if (B.look === "blackhole") {
+    if (B.look === "blackhole" && hardM()) {
       const hy = BOSS_Y + 10;
       if (!b.chS) { b.chS = "idle"; b.chT = 5000 + Math.random() * 3000; b.cy = hy; }
       b.chT -= dt;
@@ -3985,7 +3985,7 @@ $("pf-save").addEventListener("click", async () => {
         if (b.chT <= 0) { b.chS = "idle"; b.chT = 5000 + Math.random() * 3000; }
       }
     }
-    if (B.look === "spider") { b.webT = (b.webT || 4000) - dt; if (b.webT <= 0) { b.webT = 6000; st.fire.push({ web: true, x: st.x + (Math.random() - 0.5) * 40, y: -30, vx: 0, vy: 3.4, w: 30, h: 30, c: ICE }); } }
+    if (B.look === "spider" && hardM()) { b.webT = (b.webT || 4000) - dt; if (b.webT <= 0) { b.webT = 6000; st.fire.push({ web: true, x: st.x + (Math.random() - 0.5) * 40, y: -30, vx: 0, vy: 3.4, w: 30, h: 30, c: ICE }); } }
     if (b.mQueue && b.mQueue.length && !(b.mh && b.mh.some((h) => h.state !== "idle"))) { const hh = b.mh[b.mQueue.shift()]; hh.state = "windup"; hh.t = 0; hh.tx = st.x; hh.sx = hh.x; hh.sy = hh.y; }
     if (b.mh) b.mh.forEach((h) => updateMHand(h, dt));
     st.ammoT -= dt;
@@ -3998,7 +3998,7 @@ $("pf-save").addEventListener("click", async () => {
     if (keys.ArrowLeft || keys.a) st.tx -= 8 * k;
     if (keys.ArrowRight || keys.d) st.tx += 8 * k;
     st.tx = Math.max(pw, Math.min(W - pw, st.tx));
-    if (w.mech === "slippery") { st.vx = st.vx * 0.93 + (st.tx - st.x) * 0.025 * k; st.x += st.vx * k; }
+    if (w.mech === "slippery" && hardM()) { st.vx = st.vx * 0.93 + (st.tx - st.x) * 0.025 * k; st.x += st.vx * k; }
     else st.x += (st.tx - st.x) * Math.min(1, 0.35 * k);
     st.x = Math.max(pw, Math.min(W - pw, st.x));
     const bhFight = isBH();
