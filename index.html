@@ -444,7 +444,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 #gcv{border-color:#263244;box-shadow:0 0 0 2px #94a3b8,0 6px 0 #111827,0 14px 32px rgba(0,0,0,.32)}
 .wbtn{border-radius:10px}.wbtn.on{box-shadow:0 3px 0 #1d1d1b,0 0 10px rgba(250,204,21,.5)}
 .gm-hint{box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
-/* 14.27 */
+/* 14.28 */
 .splash-art .figwrap ellipse[ry='2.3']{transform-box:fill-box;transform-origin:center;animation:blink1424 5s infinite}
 @keyframes blink1424{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
 .splash .bg-brick:hover{filter:brightness(1.15) drop-shadow(0 0 7px #fff)}
@@ -479,7 +479,7 @@ body.no-anim .splash-art .figwrap ellipse[ry='2.3']{animation:none}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.27</div>
+<div class="splash-version">v14.28</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -642,7 +642,7 @@ body.no-anim .splash-art .figwrap ellipse[ry='2.3']{animation:none}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.27 · przemiana Szkieleta</div>
+<div class="ver">wersja 14.28 · przemiana Szkieleta</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -3399,7 +3399,7 @@ $("pf-save").addEventListener("click", async () => {
   }
   function drawWorldBg(type, t, v) {
     if (type === "infinite") { const se = seasonNow(); if (se) drawSeasonDeco(infAt(v).deco, t); else drawInfShards(v, t); return; }
-    g.save();g.scale(W/420,H/540);
+    g.save();try {g.scale(W/420,H/540);
     const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
     const poly=(p,c)=>{g.fillStyle=c;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();};
     const ball=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();};
@@ -3430,9 +3430,8 @@ $("pf-save").addEventListener("click", async () => {
       for(let i=0;i<4;i++){const x=i*125-30,y=170+i%2*75;rect(x,y,88,320,"#29252c");poly([[x-9,y],[x+44,y-100],[x+97,y]],"#211e25");rect(x+70,y,18,320,"#19171d");for(let j=0;j<5;j++){rect(x+32,y+35+j*50,13,26,"#ff762b");glow(x+38,y+45+j*50,22,"#ff671944");}}
       rect(0,385,420,155,"#342b30");for(let i=0;i<12;i++)rect(i*38,365,24,23,"#342b30");for(let i=0;i<35;i++)ball((i*79+Math.sin(t/1000+i)*12)%420,470-(t*.018+i*39)%450,1.5,"#ffb35a");
     }
-    g.restore();
+    } finally {g.restore();}
   }
-
   function drawBlackhole(b, t) {
     const x = b.x, y = b.cy || BOSS_Y + 10;
     g.save(); g.translate(x, y); g.rotate(t / 500);
@@ -4111,8 +4110,15 @@ $("pf-save").addEventListener("click", async () => {
     g.save();
     if (st.quake > 0) { const q = st.quake / 1200 * 7; g.translate((Math.random() - 0.5) * q * 2, (Math.random() - 0.5) * q * 2); }
     const vIdx = (st.bgShown || 0) % INF_BG.length;
-    if (w.infinite) drawBgFrame(w, ts, vIdx); else drawBgTo(w, ts, vIdx);
-    if(w.bgType==="castle"){drawLavaBack(ts);if(!st.skeletonExit)drawLavaFront(ts);}
+    g.save();
+    try {
+      if (w.infinite) drawBgFrame(w, ts, vIdx); else drawBgTo(w, ts, vIdx);
+      if(w.bgType==="castle"){drawLavaBack(ts);if(!st.skeletonExit)drawLavaFront(ts);}
+    } catch(e) {
+      console.error("Tło:",e);
+      g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle="#263442";g.fillRect(0,0,W,H);
+    } finally {g.restore();}
+    g.globalAlpha=1;g.globalCompositeOperation="source-over";g.filter="none";g.shadowBlur=0;
     if(st.boss&&st.boss.vortexPhase==="pull"){
       const b=st.boss;g.save();g.lineCap="round";const p=Math.min(1,b.vortexT/3000);g.globalAlpha=p*p*(3-2*p);
       for(let j=0;j<46;j++){
