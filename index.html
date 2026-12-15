@@ -444,7 +444,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 #gcv{border-color:#263244;box-shadow:0 0 0 2px #94a3b8,0 6px 0 #111827,0 14px 32px rgba(0,0,0,.32)}
 .wbtn{border-radius:10px}.wbtn.on{box-shadow:0 3px 0 #1d1d1b,0 0 10px rgba(250,204,21,.5)}
 .gm-hint{box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
-/* 14.33 */
+/* 14.34 */
 .splash-art .figwrap ellipse[ry='2.3']{transform-box:fill-box;transform-origin:center;animation:blink1424 5s infinite}
 @keyframes blink1424{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
 .splash .bg-brick:hover{filter:brightness(1.15) drop-shadow(0 0 7px #fff)}
@@ -453,7 +453,15 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 body.no-anim .splash-art .figwrap ellipse[ry='2.3']{animation:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-</head>
+<style>
+/* v14.34: visual polish only; existing button geometry retained */
+button{background-image:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 48%,rgba(0,0,0,.09));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 5px rgba(0,0,0,.12);transition:filter .16s ease,box-shadow .16s ease}
+button:hover:not(:disabled){filter:brightness(1.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 9px rgba(0,0,0,.2)}
+button:active:not(:disabled){filter:brightness(.92);box-shadow:inset 0 2px 5px rgba(0,0,0,.22)}
+button:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
+.tut-progress{height:6px;background:#64748b55;border-radius:8px;overflow:hidden;margin:10px 0}.tut-progress i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#60a5fa);transition:width .25s ease}.tut-actions{flex-wrap:wrap}#tutSpot{transition:left .2s,top .2s,width .2s,height .2s}#tutIcon{filter:drop-shadow(0 3px 8px #fbbf2466)}.av svg{display:block;width:100%;height:100%}
+@media(prefers-reduced-motion:reduce){button,#tutSpot,.tut-progress i{transition:none}}
+</style></head>
 <body>
 <div id="boot" class="boot" aria-hidden="true">
   <div class="boot-center">
@@ -479,7 +487,7 @@ body.no-anim .splash-art .figwrap ellipse[ry='2.3']{animation:none}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.33</div>
+<div class="splash-version">v14.34</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -642,7 +650,7 @@ body.no-anim .splash-art .figwrap ellipse[ry='2.3']{animation:none}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.33 · przemiana Szkieleta</div>
+<div class="ver">wersja 14.34 · przemiana Szkieleta</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -715,9 +723,9 @@ body.no-anim .splash-art .figwrap ellipse[ry='2.3']{animation:none}
     <div class="tut-head"><div id="tutIcon" class="tut-badge">🧱</div><div id="tutStep" class="tut-step"></div></div>
     <h3 id="tutTitle"></h3>
     <p id="tutText"></p>
-    <div id="tutDots" class="tut-dots"></div>
+    <div id="tutDots" class="tut-dots"></div><div class="tut-progress" role="progressbar" aria-label="Postęp samouczka" aria-valuemin="0" aria-valuemax="100"><i id="tutProgress"></i></div>
     <div class="tut-actions">
-      <button id="tutSkip" class="btn ghost" type="button">Pomiń</button>
+      <button id="tutBack" class="btn ghost" type="button">Wstecz</button><button id="tutSkip" class="btn ghost" type="button">Pomiń</button>
       <button id="tutNext" class="btn" type="button">Dalej</button>
     </div>
   </div>
@@ -2340,10 +2348,15 @@ function royalUnlock() {
 }
 
 /* ---------- Profil i ranking ---------- */
-const AVATARS = ["police", "builder", "ninja", "pirate", "wizard", "astronaut", "knight", "cowboy", "santa", "robot"];
-const AV = {"police": "<svg viewBox='0 0 64 64' aria-hidden='true'><rect x='20' y='24' width='24' height='24' rx='6' fill='#ffd500' stroke='#1d1d1b' stroke-width='2'/><ellipse cx='27' cy='34' rx='1.8' ry='2.4' fill='#1d1d1b'/><ellipse cx='37' cy='34' rx='1.8' ry='2.4' fill='#1d1d1b'/><path d='M27 40 Q32 44 37 40' fill='none' stroke='#1d1d1b' stroke-width='1.8' stroke-linecap='round'/><path d='M18 26 Q18 11 32 11 Q46 11 46 26 Z' fill='#1f3a6e' stroke='#1d1d1b' stroke-width='2'/><rect x='14' y='24' width='36' height='5' rx='2.5' fill='#1f3a6e' stroke='#1d1d1b' stroke-width='2'/><circle cx='32' cy='18' r='2.6' fill='#ffd500' stroke='#1d1d1b' stroke-width='1'/></svg>", "builder": "<svg viewBox='0 0 64 64' aria-hidden='true'><rect x='20' y='24' width='24' height='24' rx='6' fill='#ffd500' stroke='#1d1d1b' stroke-width='2'/><ellipse cx='27' cy='34' rx='1.8' ry='2.4' fill='#1d1d1b'/><ellipse cx='37' cy='34' rx='1.8' ry='2.4' fill='#1d1d1b'/><path d='M27 40 Q32 44 37 40' fill='none' stroke='#1d1d1b' stroke-width='1.8' stroke-linecap='round'/><path d='M17 27 Q17 10 32 10 Q47 10 47 27 Z' fill='#ffd500' stroke='#1d1d1b' stroke-width='2'/><rect x='14' y='25' width='36' height='4' rx='2' fill='#ffd500' stroke='#1d1d1b' stroke-width='2'/><rect x='24' y='14' width='16' height='3' fill='#ffffff' opacity='.6'/></svg>", "ninja": "<svg viewBox='0 0 64 64' aria-hidden='true'><rect x='20' y='24' width='24' height='24' rx='6' fill='#ffd500' stroke='#1d1d1b' stroke-width='2'/><ellipse cx='27' cy='34' rx='1.8' ry='2.4' fill='#1d1d1b'/><ellipse cx='37' cy='34' rx='1.8' ry='2.4' fill='#1d1d1b'/><path d='M27 40 Q32 44 37 40' fill='none' stroke='#1d1d1b' stroke-width='1.8' stroke-linecap='round'/><path d='M18 30 Q18 9 32 9 Q46 9 46 30 L46 26 L18 26 Z' fill='#1d1d1b'/><rect x='19' y='33' width='26' height='4' fill='#1d1d1b'/></svg>", "pirate": "<svg viewBox='0 0 64 64' aria-hidden='true'><rect x='20' y='24' width='24' height='24' rx='6' fill='#ffd500' stroke='#1d1d1b' stroke-width='2'/><ellipse cx='27' cy='34' rx='1.8' ry='2.4' fill='#1d1d1b'/><ellipse cx='37' cy='34' rx='1.8' ry='2.4' fill='#1d1d1b'/><path d='M27 40 Q32 44 37 40' fill='none' stroke='#1d1d1b' stroke-width='1.8' stroke-linecap='round'/><path d='M8 25 Q32 6 56 25 Q32 18 8 25 Z' fill='#1d1d1b' stroke='#1d1d1b' stroke-width='2'/><circle cx='32' cy='18' r='3' fill='#ffffff'/></svg>", "wizard": "<svg viewBox='0 0 64 64' aria-hidden='true'><rect x='20' y='24' width='24' height='24' rx='6' fill='#ffd500' stroke='#1d1d1b' stroke-width='2'/><ellipse cx='27' cy='34' rx='1.8' ry='2.4' fill='#1d1d1b'/><ellipse cx='37' cy='34' rx='1.8' ry='2.4' fill='#1d1d1b'/><path d='M27 40 Q32 44 37 40' fill='none' stroke='#1d1d1b' stroke-width='1.8' stroke-linecap='round'/><polygon points='16,27 48,27 32,2' fill='#6a2c91' stroke='#1d1d1b' stroke-width='2' stroke-linejoin='round'/><circle cx='32' cy='16' r='2.4' fill='#ffd500'/></svg>", "astronaut": "<svg viewBox='0 0 64 64' aria-hidden='true'><circle cx='32' cy='32' r='25' fill='#f2f1ea' stroke='#1d1d1b' stroke-width='2'/><rect x='17' y='24' width='30' height='18' rx='8' fill='#49a9ff' stroke='#1d1d1b' stroke-width='2'/><path d='M22 30 Q26 27 30 30' fill='none' stroke='#ffffff' stroke-width='2' stroke-linecap='round'/></svg>", "knight": "<svg viewBox='0 0 64 64' aria-hidden='true'><rect x='20' y='24' width='24' height='24' rx='6' fill='#ffd500' stroke='#1d1d1b' stroke-width='2'/><ellipse cx='27' cy='34' rx='1.8' ry='2.4' fill='#1d1d1b'/><ellipse cx='37' cy='34' rx='1.8' ry='2.4' fill='#1d1d1b'/><path d='M27 40 Q32 44 37 40' fill='none' stroke='#1d1d1b' stroke-width='1.8' stroke-linecap='round'/><rect x='17' y='12' width='30' height='20' rx='6' fill='#9a9a9a' stroke='#1d1d1b' stroke-width='2'/><rect x='21' y='26' width='22' height='2.6' fill='#1d1d1b'/><path d='M32 12 Q40 2 48 6 Q40 9 32 12 Z' fill='#d01012' stroke='#1d1d1b' stroke-width='1.2'/></svg>", "cowboy": "<svg viewBox='0 0 64 64' aria-hidden='true'><rect x='20' y='24' width='24' height='24' rx='6' fill='#ffd500' stroke='#1d1d1b' stroke-width='2'/><ellipse cx='27' cy='34' rx='1.8' ry='2.4' fill='#1d1d1b'/><ellipse cx='37' cy='34' rx='1.8' ry='2.4' fill='#1d1d1b'/><path d='M27 40 Q32 44 37 40' fill='none' stroke='#1d1d1b' stroke-width='1.8' stroke-linecap='round'/><ellipse cx='32' cy='23' rx='21' ry='5' fill='#8b5a2b' stroke='#1d1d1b' stroke-width='2'/><rect x='21' y='8' width='22' height='16' rx='6' fill='#8b5a2b' stroke='#1d1d1b' stroke-width='2'/><rect x='21' y='18' width='22' height='3' fill='#4a2e14'/></svg>", "santa": "<svg viewBox='0 0 64 64' aria-hidden='true'><rect x='20' y='24' width='24' height='24' rx='6' fill='#ffd500' stroke='#1d1d1b' stroke-width='2'/><ellipse cx='27' cy='34' rx='1.8' ry='2.4' fill='#1d1d1b'/><ellipse cx='37' cy='34' rx='1.8' ry='2.4' fill='#1d1d1b'/><path d='M27 40 Q32 44 37 40' fill='none' stroke='#1d1d1b' stroke-width='1.8' stroke-linecap='round'/><path d='M17 26 Q32 2 47 26 Z' fill='#d01012' stroke='#1d1d1b' stroke-width='2'/><circle cx='47' cy='6' r='4' fill='#ffffff' stroke='#1d1d1b' stroke-width='1'/><rect x='14' y='24' width='36' height='6' rx='3' fill='#ffffff' stroke='#1d1d1b' stroke-width='2'/></svg>", "robot": "<svg viewBox='0 0 64 64' aria-hidden='true'><rect x='16' y='16' width='32' height='32' rx='6' fill='#9aa3ad' stroke='#1d1d1b' stroke-width='2'/><circle cx='26' cy='30' r='4' fill='#49a9ff' stroke='#1d1d1b' stroke-width='1.5'/><circle cx='38' cy='30' r='4' fill='#49a9ff' stroke='#1d1d1b' stroke-width='1.5'/><path d='M24 40 L40 40' stroke='#1d1d1b' stroke-width='2.5' stroke-linecap='round'/><line x1='32' y1='16' x2='32' y2='8' stroke='#1d1d1b' stroke-width='2'/><circle cx='32' cy='7' r='3' fill='#d01012'/></svg>"};
-const avSvg = (k) => AV[k] || AV.police;
-let profile = null, pickedAv = "police";
+const AV_DATA=[
+["ice","Lodowy rycerz","#80d9ff","#163e65"],["flame","Ognisty ninja","#ff7835","#571b21"],["cosmic","Kosmiczny robot","#a5b4fc","#29265c"],["emperor","Złoty cesarz","#ffd66b","#60461a"],["forest","Leśny strażnik","#7ddf99","#164735"],["shadow","Władca cienia","#c084fc","#30163f"],["crystal","Kryształowy golem","#67e8f9","#164e63"],["cyber","Cybernetyczny ninja","#f472b6","#41213d"],["dragon","Smoczy rycerz","#ef6666","#4b1921"]];
+const AVATARS=AV_DATA.map(a=>a[0]);
+const AV=Object.fromEntries(AV_DATA.map(([id,name,c,b],i)=>{
+ const helm=["M22 44 Q18 14 50 12 Q82 14 78 44 L68 58 H32 Z","M20 45 Q20 10 50 12 Q80 10 80 45 L65 58 H35 Z","M22 18 H78 L83 52 L66 65 H34 L17 52 Z","M24 37 L20 13 L38 24 L50 8 L63 24 L80 13 L76 37 Z","M22 45 L12 18 L38 28 L50 10 L62 28 L88 18 L78 45 L65 58 H35 Z","M18 45 L50 7 L82 45 L68 64 H32 Z","M20 40 L32 12 L54 19 L68 9 L81 40 L68 58 H29 Z","M20 38 L30 14 H70 L80 38 L70 60 H30 Z","M25 42 L15 12 L36 26 H64 L85 12 L75 42 L65 52 H35 Z"][i];
+ return [id,`<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${b}"/><circle cx="50" cy="50" r="44" fill="${c}" opacity=".15"/><path d="M17 96 L24 77 L39 70 H61 L76 77 L83 96" fill="${c}" stroke="#151922" stroke-width="3"/><rect x="30" y="28" width="40" height="43" rx="9" fill="#eac16e" stroke="#151922" stroke-width="3"/><path d="${helm}" fill="${c}" stroke="#151922" stroke-width="3"/><path d="M32 36 H68 L65 49 H35 Z" fill="#172032"/><path d="M37 41 H45 M55 41 H63" stroke="#e0faff" stroke-width="4" stroke-linecap="round"/><path d="M30 30 L43 20 H57" fill="none" stroke="#fff" opacity=".55" stroke-width="3"/><path d="M33 53 L50 60 L67 53 L65 69 H35 Z" fill="${c}" stroke="#151922" stroke-width="2"/><path d="M42 79 L50 73 L58 79 L50 88 Z" fill="#fff" opacity=".7"/></svg>`];
+}));
+const avSvg=k=>AV[k]||AV.ice;
+let profile=null,pickedAv="ice";
 async function syncProfile() {
   if (!user || !profile) return;
   profile.total = totalMinifigs();
@@ -2358,7 +2371,8 @@ async function syncProfile() {
 }
 async function loadProfile() {
   const { data } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
-  profile = data || { id: user.id, name: user.email.split("@")[0].slice(0, 24), avatar: "police", total: 0, owned: 0, achievements: 0, hidden: false };
+  profile = data || { id: user.id, name: user.email.split("@")[0].slice(0, 24), avatar: "ice", total: 0, owned: 0, achievements: 0, hidden: false };
+  if(!AVATARS.includes(profile.avatar))profile.avatar="ice";
   $("profBtn").innerHTML = avSvg(profile.avatar);
   await syncProfile();
 }
@@ -2372,7 +2386,7 @@ function openProfile() {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "av" + (a === pickedAv ? " on" : "");
-    b.innerHTML = avSvg(a);
+    b.innerHTML = avSvg(a);b.title=AV_DATA.find(v=>v[0]===a)[1];b.setAttribute("aria-label",b.title);
     b.addEventListener("click", () => {
       pickedAv = a;
       [...$("avGrid").children].forEach((c) => c.classList.toggle("on", c === b));
@@ -2761,15 +2775,16 @@ $("pf-save").addEventListener("click", async () => {
     else { g.fillStyle = "#451a03"; g.beginPath(); g.arc(x - 58, y - 12, 9, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(x + 58, y - 12, 9, 0, Math.PI * 2); g.fill(); }
     drawEyeFlame(x + 58, y - 12, t);
     g.fillStyle = "#1d1d1b"; g.beginPath(); g.moveTo(x - 9, y + 18); g.lineTo(x, y + 4); g.lineTo(x + 9, y + 18); g.fill();
-    const jaw=b.phase===1?16:6+6*Math.sin(t/180);
+    const open=b.phase===1?Math.max(0,Math.min(1,(300-(b.shootT??700))/300,(b.mouthBurst||0)/180+((b.shootT??700)<=300?1:0))):1;const jaw=b.phase===1?-8+40*Math.max(open,Math.min(1,(b.mouthBurst||0)/180)):6+6*Math.sin(t/180);const mouthHeat=b.phase===1?Math.max(open,Math.min(1,(b.mouthBurst||0)/180)):heat;
     g.save();g.translate(x,y+53);
     g.fillStyle="#241419";g.beginPath();g.moveTo(-83,-7);g.quadraticCurveTo(0,-18,83,-7);g.lineTo(76,29+jaw);g.quadraticCurveTo(0,48+jaw,-76,29+jaw);g.closePath();g.fill();
-    if(heat>0){g.save();g.globalAlpha*=heat;
+    if(mouthHeat>0){g.save();g.globalAlpha*=mouthHeat;
       const mouth=g.createRadialGradient(0,13,3,0,13,80);mouth.addColorStop(0,"#fff1a0");mouth.addColorStop(.45,"#fb923c");mouth.addColorStop(1,"#7f1d1d");g.fillStyle=mouth;g.beginPath();g.ellipse(0,14,78,18+jaw*.35,0,0,Math.PI*2);g.fill();
       for(const side of [-1,1]){g.save();g.translate(side*74,12);g.scale(side,1);for(let i=0;i<4;i++){const len=(65-i*11)*heat,sw=Math.sin(t/100+i*1.6)*8;const fg=g.createLinearGradient(0,0,len,0);fg.addColorStop(0,i>1?"#fff7b0":"#f97316");fg.addColorStop(.5,i>1?"#facc15":"#ef4444");fg.addColorStop(1,"rgba(185,28,28,0)");g.fillStyle=fg;g.beginPath();g.moveTo(-8,-12+i*4);g.bezierCurveTo(len*.35,-24+i*4,len*.7,sw-14,len,sw-23);g.bezierCurveTo(len*.8,sw+8,len*.35,20-i*3,-8,12-i*3);g.fill();}g.restore();}g.restore();}
     const jg=g.createLinearGradient(0,15,0,48+jaw);jg.addColorStop(0,"#fff4d5");jg.addColorStop(.55,"#c8b69b");jg.addColorStop(1,"#806052");g.fillStyle=jg;g.strokeStyle="#39272a";g.lineWidth=2.5;
     g.beginPath();g.moveTo(-84,8+jaw);g.lineTo(-72,31+jaw);g.lineTo(-46,44+jaw);g.quadraticCurveTo(0,52+jaw,46,44+jaw);g.lineTo(72,31+jaw);g.lineTo(84,8+jaw);g.lineTo(65,19+jaw);g.quadraticCurveTo(0,35+jaw,-65,19+jaw);g.closePath();g.fill();g.stroke();
     for(let i=-5;i<=5;i++){g.fillStyle=jg;rr(i*14-6,-5,12,17+Math.abs(i)*.4,3);g.fill();g.stroke();rr(i*12-5,17+jaw,10,13,3);g.fill();g.stroke();}g.restore();
+    if(b.phase===1&&b.mouthBurst>0){const p=1-b.mouthBurst/320;g.save();g.globalAlpha=1-p;const glow=g.createRadialGradient(x,y+94,2,x,y+94,30+p*55);glow.addColorStop(0,"#fff9c4");glow.addColorStop(.35,"#ffb52e");glow.addColorStop(1,"rgba(255,60,0,0)");g.fillStyle=glow;g.beginPath();g.ellipse(x,y+94+p*18,30+p*55,15+p*30,0,0,Math.PI*2);g.fill();for(let i=0;i<10;i++){g.fillStyle=i%2?"#ff9b28":"#ffe6a0";g.beginPath();g.arc(x+Math.sin(i*2.4)*p*75,y+95+p*(20+i*5),2+4*(1-p),0,Math.PI*2);g.fill();}g.restore();}
     if (b.phase === 1 && b.fstate) {
       const side = b.side, x0 = side < 0 ? 0 : W / 2;
       if (b.fstate === "warn") {
@@ -3800,9 +3815,10 @@ $("pf-save").addEventListener("click", async () => {
     b.t += dt; b.pt -= dt; b.flash = Math.max(0, b.flash - dt);
     b.hands.forEach((h) => updateHand(h, dt));
     if (b.phase === 1) {
-      b.shootT = (b.shootT || 700) - dt;
+      b.mouthBurst=Math.max(0,(b.mouthBurst||0)-dt);
+      b.shootT = (b.shootT ?? 700) - dt;
       if (b.shootT <= 0) {
-        b.shootT = 1100;
+        b.shootT = 1100;b.mouthBurst=320;
         for (const i of [-1, 0, 1]) st.fire.push({ x: b.x + i * 22, y: BOSS_Y + 92, vy: 3.2, vx: (st.x - b.x) * 0.012 + i * 0.3, w: 40, h: 40, c: FIRE, ball: true });
         playSfx("snap");
       }
@@ -4481,7 +4497,7 @@ $("pf-save").addEventListener("click", async () => {
 const TUT = [
   { icon: "🧱", title: "Witaj, kolekcjonerze!", text: "To Twoje figurki LEGO w jednym miejscu. Krótki samouczek pokaże, jak zacząć. Możesz go pominąć.", target: null },
   { icon: "🏠", title: "Twoja kolekcja", text: "„Moja kolekcja” to figurki, które masz. Ulubione są na górze.", target: "#tabColl" },
-  { icon: "🔎", title: "Baza figurek", text: "Kliknij serię, potem podserię. Przy figurce wybierz liczbę sztuk i kliknij „Dodaj”.", target: "#tabBase" },
+  { icon: "🔎", title: "Dodaj pierwszą figurkę", text: "Otwórz bazę, wybierz serię i podserię. Znajdź figurkę, ustaw liczbę sztuk i naciśnij Dodaj.", target: "#tabBase" },
   { icon: "💛", title: "Lista życzeń", text: "Tu są figurki, których szukasz. Serduszko w bazie dodaje figurkę do tej listy.", target: "#tabWish" },
   { icon: "⭐", title: "Serduszko", text: "W kolekcji serduszko przenosi figurkę na początek. Duplikaty dodasz jednym kliknięciem.", target: "#grid" },
   { icon: "🔍", title: "Szukaj", text: "Wpisz nazwę, numer albo nawet literówkę. Klawisz / przenosi od razu do wyszukiwarki.", target: "#search" },
@@ -4495,6 +4511,7 @@ const tutKey = () => "klocki-tut:" + (user ? user.id : "guest");
 function showTut(i) {
   tutI = i;
   const step = TUT[i];
+  $("tutBack").disabled=i===0;const progress=Math.round((i+1)/TUT.length*100);$("tutProgress").style.width=progress+"%";$("tutProgress").parentElement.setAttribute("aria-valuenow",progress);
   $("tutIcon").textContent = step.icon;
   $("tutStep").textContent = (i + 1) + " / " + TUT.length;
   $("tutTitle").textContent = step.title;
@@ -4519,6 +4536,7 @@ function closeTut(done) {
   if (done && user) localStorage.setItem(tutKey(), "1");
 }
 $("tutNext").addEventListener("click", () => { if (tutI >= TUT.length - 1) return closeTut(true); showTut(tutI + 1); });
+$("tutBack").addEventListener("click",()=>{if(tutI>0)showTut(tutI-1);});
 $("tutSkip").addEventListener("click", () => closeTut(true));
 $("tutBtn").addEventListener("click", () => showTut(0));
 
