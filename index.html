@@ -444,7 +444,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 #gcv{border-color:#263244;box-shadow:0 0 0 2px #94a3b8,0 6px 0 #111827,0 14px 32px rgba(0,0,0,.32)}
 .wbtn{border-radius:10px}.wbtn.on{box-shadow:0 3px 0 #1d1d1b,0 0 10px rgba(250,204,21,.5)}
 .gm-hint{box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
-/* 14.54 */
+/* 14.55 */
 .splash-art .figwrap ellipse[ry='2.3']{transform-box:fill-box;transform-origin:center;animation:blink1424 5s infinite}
 @keyframes blink1424{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
 .splash .bg-brick:hover{filter:brightness(1.15) drop-shadow(0 0 7px #fff)}
@@ -454,13 +454,15 @@ body.no-anim .splash-art .figwrap ellipse[ry='2.3']{animation:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-/* v14.54: visual polish only; existing button geometry retained */
+/* v14.55: visual polish only; existing button geometry retained */
 button{background-image:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 48%,rgba(0,0,0,.09));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 5px rgba(0,0,0,.12);transition:filter .16s ease,box-shadow .16s ease}
 button:hover:not(:disabled){filter:brightness(1.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 9px rgba(0,0,0,.2)}
 button:active:not(:disabled){filter:brightness(.92);box-shadow:inset 0 2px 5px rgba(0,0,0,.22)}
 button:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
 .tut-progress{height:6px;background:#64748b55;border-radius:8px;overflow:hidden;margin:10px 0}.tut-progress i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#60a5fa);transition:width .25s ease}.tut-actions{flex-wrap:wrap}#tutSpot{transition:left .2s,top .2s,width .2s,height .2s}#tutIcon{filter:drop-shadow(0 3px 8px #fbbf2466)}.av svg{display:block;width:100%;height:100%}
 @media(prefers-reduced-motion:reduce){button,#tutSpot,.tut-progress i{transition:none}}
+</style><style>
+#vaultDlg{width:min(920px,94vw);max-height:88vh;overflow:auto;background:var(--panel,#172033);color:var(--text,#eee)}.vx-head,.vx-tabs{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.vx-head{justify-content:space-between}.vx-tabs{margin:12px 0}.vx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}.vx-tile{padding:14px;border:1px solid #8794ab66;border-radius:12px;background:#8192b414;overflow-wrap:anywhere}.vx-tile strong{display:block;font-size:1.35rem}.vx-shelf{perspective:900px;padding:18px;background:linear-gradient(145deg,#28374d,#101725);border:4px solid #64748b;border-radius:12px;box-shadow:inset 0 0 35px #0008;color:white}.vx-shelf[data-theme="gold"]{background:linear-gradient(145deg,#694a20,#24160b);border-color:#b99752}.vx-shelf[data-theme="ice"]{background:linear-gradient(145deg,#245777,#10283b);border-color:#8ad9f6}.vx-shelf .vx-tile{background:linear-gradient(160deg,#ffffff19,#0003);box-shadow:0 8px 0 #0005,0 12px 15px #0005;text-align:center}.vx-shelf img,.vx-show img{width:100%;height:120px;object-fit:contain;filter:drop-shadow(0 9px 5px #0005)}.vx-show .vx-tile{text-align:center}.vx-progress{height:9px;background:#64748b55;border-radius:8px;overflow:hidden;margin:8px 0}.vx-progress i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#a3e635)}.vx-list{display:grid;gap:8px}.vx-rarity{font-size:.75rem;font-weight:700;color:var(--vx-color);text-shadow:0 0 8px color-mix(in srgb,var(--vx-color),transparent 65%)}#grid .card{box-shadow:0 5px 16px #0002,inset 0 0 0 1px #ffffff12}#grid .card[data-vx]{outline:1px solid var(--vx-color);outline-offset:-1px}#grid .card[data-vx="5"]{animation:vxGlow 3s infinite alternate}@keyframes vxGlow{to{box-shadow:0 0 14px #c084fc66}}@media(prefers-reduced-motion:reduce){#grid .card[data-vx]{animation:none}}#tabColl{flex-shrink:0}#tabColl.parent{flex-wrap:wrap}
 </style></head>
 <body>
 <div id="boot" class="boot" aria-hidden="true">
@@ -487,7 +489,7 @@ button:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.54</div>
+<div class="splash-version">v14.55</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -612,7 +614,7 @@ button:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
   <div style="display:flex;gap:10px;margin-bottom:14px">
     <button id="tabColl" class="btn" type="button" data-i18n="tabColl">Moja kolekcja</button>
     <button id="tabBase" class="btn ghost" type="button" data-i18n="tabBase">Baza figurek</button>
-    <button id="tabWish" class="btn ghost" type="button" data-i18n="tabWish">Lista życzeń</button>
+    <button id="tabWish" class="btn ghost" type="button" data-i18n="tabWish">Lista życzeń</button><button id="vaultPlus" class="btn ghost" type="button">✦ Studio kolekcjonera</button>
   </div>
   <div class="toolbar">
     <input id="search" class="field" type="search" placeholder="Szukaj po nazwie, numerze, źródle lub osobie..." data-i18n-ph="ph_search" aria-label="Szukaj figurek" />
@@ -650,7 +652,7 @@ button:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.54 · przemiana Szkieleta</div>
+<div class="ver">wersja 14.55 · Studio kolekcjonera</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -749,7 +751,7 @@ button:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
     </div>
   </div>
 </dialog>
-<dialog id="profDlg">
+<dialog id="vaultDlg"><div class="vx-head"><h2>✦ Studio kolekcjonera</h2><button class="btn ghost" id="vxClose" type="button">Zamknij</button></div><div id="vxTabs" class="vx-tabs"></div><div id="vxBody"></div></dialog><dialog id="profDlg">
   <div class="dlg">
     <h2>Mój profil</h2>
     <div id="avGrid" class="avgrid"></div>
@@ -1193,7 +1195,7 @@ function makeCard(o) {
   info.className = "info";
   const h = document.createElement("h3");
   h.textContent = o.name;
-  info.appendChild(h);
+  info.appendChild(h);const rarity=vxRarity(o.number);if(rarity){el.dataset.vx=rarity.i;el.style.setProperty("--vx-color",rarity.color);info.appendChild(line(rarity.name+" · kategoria katalogowa","vx-rarity"));}
   if (o.number) info.appendChild(line(t("number") + " " + o.number));
   if (o.parts != null) info.appendChild(line(t("partsL") + " " + o.parts));
   if (o.price != null) info.appendChild(line(t("paid") + " " + money(o.price), "price"));
@@ -2405,7 +2407,7 @@ function openProfile() {
     d.append(b, document.createTextNode(k));
     return d;
   }));
-  $("profDlg").showModal();
+  vxProfile();$("profDlg").showModal();
 }
 const RK_MODES = { 5: "Nieskończoność", 6: "Ostatni klocek" };
 const gameKey = () => "klocki-scores:" + (user ? user.id : "guest");
@@ -4612,6 +4614,31 @@ document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("clic
   ["profBtn", "rankBtn", "gameBtn", "setBtn", "achBtn"].forEach((id) => { const el = $(id); if (el) document.body.appendChild(el); });
 })();
 $("startBtn").addEventListener("click", launchSplash);
+
+
+/* Studio kolekcjonera: dane pochodne, bez migracji bazy */
+const vxNames=["Zwykła","Niezwykła","Rzadka","Epicka","Legendarna","Mityczna"],vxColors=["#94a3b8","#22c55e","#38bdf8","#a78bfa","#eab308","#e879f9"];
+let vxTab=0,vxSeriesCache=null,vxSeriesSource=null;
+function vxSeries(){if(vxSeriesSource===catalog&&vxSeriesCache)return vxSeriesCache;const m=new Map();for(const f of catalog||[])for(const id of f.direct||[]){if(!m.has(id))m.set(id,new Set());m.get(id).add(f.number);}vxSeriesSource=catalog;return vxSeriesCache=m;}
+function vxRarity(num){const f=catalogFigByNum.get(num);if(!f||!f.direct.size)return null;const sizes=[...f.direct].map(id=>vxSeries().get(id)?.size||Infinity);const n=Math.min(...sizes);if(!Number.isFinite(n))return null;const i=n<=5?5:n<=15?4:n<=40?3:n<=100?2:n<=300?1:0;return {i,name:vxNames[i],color:vxColors[i]};}
+function vxEl(tag,txt,cls){const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;}
+function vxPrefs(){try{return JSON.parse(localStorage.getItem("vault-studio:"+user.id)||"{}")||{};}catch{return {};}}
+function vxSave(p){try{localStorage.setItem("vault-studio:"+user.id,JSON.stringify(p));}catch{toast("Nie udało się zapisać ustawień gabloty.");}}
+function vxTile(parent,label,value){const d=vxEl("div",undefined,"vx-tile");d.append(vxEl("strong",String(value)),vxEl("span",label));parent.append(d);return d;}
+function vxFig(parent,f){const d=vxEl("div",undefined,"vx-tile"),url=photoCache.get(f.id)||catalogByNum.get(f.number);if(url){const im=vxEl("img");im.src=url;im.alt=f.name;im.loading="lazy";im.onerror=()=>im.remove();d.append(im);}else d.append(vxEl("strong","🧍"));d.append(vxEl("div",f.name));parent.append(d);return d;}
+function vxBar(parent,n,total){const b=vxEl("div",undefined,"vx-progress"),i=vxEl("i");i.style.width=(total?Math.min(100,n/total*100):0)+"%";b.append(i);parent.append(b);}
+function vxAlbum(){const own=ownedNums();return [...vxSeries()].map(([id,nums])=>({id,name:byId.get(id)?.name||String(id),total:nums.size,n:[...nums].filter(n=>own.has(n)).length})).filter(x=>x.n>0).sort((a,b)=>b.n/b.total-a.n/a.total||b.n-a.n);}
+function vxProfile(){const old=$("vxProfile");if(old)old.remove();const d=vxEl("div",undefined,"vx-show");d.id="vxProfile";d.append(vxEl("h3","Figurki pokazowe"));const g=vxEl("div",undefined,"vx-grid");const ids=vxPrefs().show||[];ownedFigs().filter(f=>ids.includes(f.id)).slice(0,5).forEach(f=>vxFig(g,f));if(!g.children.length)g.append(vxEl("p","Wybierz figurki w Studio kolekcjonera."));d.append(g);$("pf-stats").after(d);}
+function vxRender(){const p=vxPrefs(),own=ownedFigs(),body=$("vxBody");body.replaceChildren();const tabs=["Gablotka","Rzadkość","Album","Pokazowe","Statystyki","Drzewko","Historia"];$("vxTabs").replaceChildren(...tabs.map((name,i)=>{const b=vxEl("button",name,"btn"+(i===vxTab?"":" ghost"));b.type="button";b.onclick=()=>{vxTab=i;vxRender();};return b;}));const grid=vxEl("div",undefined,"vx-grid");
+if(vxTab===0){body.append(vxEl("p","Gablotka 3D – wybierz tło i figurki pokazowe. Ustawienia są lokalne."));const sel=vxEl("select",undefined,"field");for(const [v,n] of [["dark","Grafit"],["gold","Złoto"],["ice","Lód"]]){const o=vxEl("option",n);o.value=v;sel.append(o);}sel.value=p.theme||"dark";sel.onchange=()=>{p.theme=sel.value;vxSave(p);vxRender();};body.append(sel);const shelf=vxEl("div",undefined,"vx-shelf vx-grid");shelf.dataset.theme=sel.value;const chosen=own.filter(f=>(p.show||[]).includes(f.id));(chosen.length?chosen:own.slice(0,12)).forEach(f=>vxFig(shelf,f));if(!shelf.children.length)shelf.append(vxEl("p","Dodaj pierwszą figurkę."));body.append(shelf);}
+if(vxTab===1){body.append(vxEl("p","Umowna rzadkość katalogowa według liczby różnych figurek w najmniejszej przypisanej serii. Nie jest to rzadkość rynkowa ani wycena."));for(let i=0;i<6;i++){const d=vxTile(grid,vxNames[i],own.filter(f=>vxRarity(f.number)?.i===i).length);d.style.borderColor=vxColors[i];}vxTile(grid,"Brak danych",own.filter(f=>!vxRarity(f.number)).length);body.append(grid);}
+if(vxTab===2){body.append(vxEl("p","Postęp serii obecnych w kolekcji. Liczone są unikatowe numery katalogowe."));const list=vxEl("div",undefined,"vx-list");for(const a of vxAlbum()){const d=vxTile(list,a.name,a.n+"/"+a.total+(a.n===a.total?" 🏆":""));vxBar(d,a.n,a.total);if(a.n===a.total)d.style.borderColor="#eab308";}if(!list.children.length)list.append(vxEl("p","Brak rozpoczętych serii."));body.append(list);}
+if(vxTab===3){body.append(vxEl("p","Wybierz maksymalnie pięć figurek do profilu i gabloty."));const selected=new Set(p.show||[]);const search=vxEl("input",undefined,"field");search.placeholder="Szukaj figurki";const list=vxEl("div",undefined,"vx-grid");const paint=()=>{list.replaceChildren();const q=search.value.toLowerCase();for(const f of own.filter(f=>f.name.toLowerCase().includes(q)||String(f.number).toLowerCase().includes(q)).slice(0,100)){const d=vxFig(list,f),b=vxEl("button",selected.has(f.id)?"✓ Wybrana":"Wybierz","btn ghost");b.type="button";b.onclick=()=>{if(selected.has(f.id))selected.delete(f.id);else if(selected.size<5)selected.add(f.id);else return toast("Maksymalnie 5 figurek");p.show=[...selected];vxSave(p);paint();};d.append(b);}};search.oninput=paint;body.append(search,list);paint();}
+if(vxTab===4){vxTile(grid,"Wszystkie egzemplarze",totalMinifigs());vxTile(grid,"Różne pozycje",own.length);vxTile(grid,"Duplikaty",totalMinifigs()-own.length);vxTile(grid,"Ukończone serie",vxAlbum().filter(a=>a.n===a.total).length);vxTile(grid,"Wydatki zapisane",money(own.reduce((a,f)=>a+(f.price||0),0)));vxTile(grid,"Największa liczba kopii",maxQty());body.append(grid);const months=new Map();for(const f of own){if(!f.added)continue;const d=new Date(f.added);if(!Number.isFinite(+d))continue;const k=d.toISOString().slice(0,7);months.set(k,(months.get(k)||0)+1);}const list=vxEl("div",undefined,"vx-list");const max=Math.max(1,...months.values());for(const [k,n] of [...months].sort().slice(-24)){const d=vxTile(list,k,n);vxBar(d,n,max);}body.append(vxEl("h3","Dodane pozycje według miesiąca"),list);}
+if(vxTab===5){const branches=[["Kolekcjoner",totalMinifigs(),[10,50,100,250,500]],["Odkrywca serii",seriesCount(),[1,3,5,10,20]],["Koneser",favCount(),[1,5,10,20,50]]];for(const [name,n,levels] of branches){const d=vxEl("div",undefined,"vx-tile");d.append(vxEl("h3",name));for(const [i,target] of levels.entries()){d.append(vxEl("p",(n>=target?"🏅":"🔒")+" "+name+" "+(i+1)+" · "+Math.min(n,target)+"/"+target));vxBar(d,n,target);}grid.append(d);}body.append(grid);}
+if(vxTab===6){body.append(vxEl("p","Historia według zapisanej daty dodania. Nie obejmuje usuniętych pozycji."));const list=vxEl("div",undefined,"vx-list");for(const f of [...own].sort((a,b)=>b.added-a.added).slice(0,200)){const date=f.added?new Date(f.added):null;vxTile(list,date&&Number.isFinite(+date)?date.toLocaleDateString("pl-PL"):"Brak daty",f.name);}body.append(list);}
+}
+$("vaultPlus").onclick=()=>{if(!user)return;vxRender();$("vaultDlg").showModal();};$("vxClose").onclick=()=>$("vaultDlg").close();$("tabColl").parentElement.style.flexWrap="wrap";
 
 /* ---------- Skróty i wygoda ---------- */
 document.addEventListener("keydown", (e) => {
