@@ -498,6 +498,19 @@ body{background-image:radial-gradient(ellipse at 12% 0%,#eab30812,transparent 45
 #vaultDlg .vx-tile{box-shadow:0 5px 15px #0002}#vaultDlg .vx-progress i{transition:width .35s ease}
 @media(max-width:640px){.vaultOverview{grid-template-columns:repeat(2,minmax(0,1fr))}.vaultTools .btn{width:100%}.content .info{overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){.content .card,.content .tile,.content .thumb img,.content .gcov::after,.content .btn,.content .field,#vaultDlg .vx-progress i{transition:none!important}}
+</style><style>
+#vaultDlg .vx-head{position:sticky;top:0;z-index:3;background:var(--card);box-shadow:0 6px 16px #0002}
+#vaultDlg .vx-tabs{padding:10px 12px;gap:8px;scrollbar-width:thin}
+#vaultDlg .vx-tile{background-image:linear-gradient(145deg,#ffffff0d,transparent);overflow-wrap:anywhere}
+#vaultDlg .vx-tile img{object-fit:contain;filter:drop-shadow(0 6px 5px #0003)}
+#vaultDlg .vx-tile .btn{white-space:normal;margin-top:8px;max-width:100%}
+#vaultDlg .vx-missing{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+#vaultDlg .vx-shelf{background-image:radial-gradient(ellipse at 50% 0%,#ffffff22,transparent 65%)}
+#vaultDlg .vx-shelf .vx-tile{box-shadow:0 9px 0 #0003,0 15px 20px #0003}
+#vaultDlg .vx-progress{overflow:hidden}#vaultDlg .vx-progress i{background-image:linear-gradient(90deg,#ffffff00,#ffffff45)}
+#vaultDlg[open],#marketDlg[open]{animation:vaultEnter .22s ease-out}
+@keyframes vaultEnter{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#vaultDlg[open],#marketDlg[open]{animation:none}}
 </style></head>
 <body>
 <div id="boot" class="boot" aria-hidden="true">
@@ -689,7 +702,7 @@ body{background-image:radial-gradient(ellipse at 12% 0%,#eab30812,transparent 45
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 15.0 · Collector Edition</div>
+<div class="ver">wersja 2.0 · Vault Next (po 15.0)</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -946,7 +959,7 @@ function renderNav() {
   $("tabs").hidden = true;
   if (!catalog) return;
   const cnt = mode === "base" ? counts : collectionCounts();
-  const total = mode === "base" ? catalog.length : figs.length;
+  const total = mode === "base" ? catalog.length : ownedFigs().reduce((n,f)=>n+physicalQty(f),0);
   const crumbs = $("crumbs"), tabs = $("tabs");
   const path = [];
   for (let cur = node; cur != null; cur = byId.get(cur).parent) path.unshift(byId.get(cur));
@@ -1355,7 +1368,7 @@ function render() {
     byId.get(node).children.map((id) => byId.get(id)).filter((n) => (cnt.get(n.id) || 0) > 0).sort(bySize).forEach((n) =>
       tiles.push({ label: n.name, count: cnt.get(n.id), img: coverOf(n.id), onClick: () => setNode(n.id) }));
   }
-  if (mode === "wish") tiles.length = 0;
+  if (mode === "wish" || (coll&&(openFigs||vaultFilter!=="all")&&!q)) tiles.length = 0;
   $("tiles").hidden = tiles.length === 0;
   const rootSearch = q && node == null;
   $("grid").style.order = rootSearch ? "-1" : "0";
@@ -1393,7 +1406,7 @@ function render() {
         name: it.name, number: it.number, parts: it.parts, img: it.img, onOpen: () => marketOpen(it),
         heart: { on: wished || (inColl && !!row.fav), onClick: () => heartBase(it, row) },
         extra: stepBase,
-        btn: inColl ? { text: t("inColl"), onClick: () => removeCatalog(it.number) } : null
+        btn: inColl ? { text: "Usuń 1 szt.", onClick: () => {if(physicalQty(row)>1)setQty(row,physicalQty(row)-1);else if(confirm("Usunąć ostatni egzemplarz?"))removeCatalog(it.number);} } : null
       });
     }
     return makeCard({
@@ -4716,17 +4729,28 @@ function vxEl(tag,txt,cls){const e=document.createElement(tag);if(txt!==undefine
 function vxPrefs(){try{return JSON.parse(localStorage.getItem("vault-studio:"+user.id)||"{}")||{};}catch{return {};}}
 function vxSave(p){try{localStorage.setItem("vault-studio:"+user.id,JSON.stringify(p));}catch{toast("Nie udało się zapisać ustawień gabloty.");}}
 function vxTile(parent,label,value){const d=vxEl("div",undefined,"vx-tile");d.append(vxEl("strong",String(value)),vxEl("span",label));parent.append(d);return d;}
-function vxFig(parent,f){const d=vxEl("div",undefined,"vx-tile"),url=photoCache.get(f.id)||catalogByNum.get(f.number);if(url){const im=vxEl("img");im.src=url;im.alt=f.name;im.loading="lazy";im.onerror=()=>im.remove();d.append(im);}else d.append(vxEl("strong","🧍"));d.append(vxEl("div",f.name));parent.append(d);return d;}
+function vxFig(parent,f){const d=vxEl("div",undefined,"vx-tile"),url=photoCache.get(f.id)||f.img||catalogByNum.get(f.number);if(url){const im=vxEl("img");im.src=url;im.alt=f.name;im.loading="lazy";im.onerror=()=>im.remove();d.append(im);}else d.append(vxEl("strong","🧍"));d.append(vxEl("div",f.name));parent.append(d);return d;}
 function vxBar(parent,n,total){const b=vxEl("div",undefined,"vx-progress"),i=vxEl("i");i.style.width=(total?Math.min(100,n/total*100):0)+"%";b.append(i);parent.append(b);}
 function vxAlbum(){const own=ownedNums();return [...vxSeries()].map(([id,nums])=>({id,name:byId.get(id)?.name||String(id),total:nums.size,n:[...nums].filter(n=>own.has(n)).length})).filter(x=>x.n>0).sort((a,b)=>b.n/b.total-a.n/a.total||b.n-a.n);}
 function vxProfile(){const old=$("vxProfile");if(old)old.remove();const d=vxEl("div",undefined,"vx-show");d.id="vxProfile";d.append(vxEl("h3","Figurki pokazowe"));const g=vxEl("div",undefined,"vx-grid");const ids=vxPrefs().show||[];ownedFigs().filter(f=>ids.includes(f.id)).slice(0,5).forEach(f=>vxFig(g,f));if(!g.children.length)g.append(vxEl("p","Wybierz figurki w Studio kolekcjonera."));d.append(g);$("pf-stats").after(d);}
-function vxRender(){const p=vxPrefs(),own=ownedFigs(),body=$("vxBody");body.replaceChildren();const tabs=["Gablotka","Rzadkość","Album","Pokazowe","Statystyki","Drzewko","Historia"];$("vxTabs").replaceChildren(...tabs.map((name,i)=>{const b=vxEl("button",name,"btn"+(i===vxTab?"":" ghost"));b.type="button";b.onclick=()=>{vxTab=i;vxRender();};return b;}));const grid=vxEl("div",undefined,"vx-grid");
+function vxGoalValue(kind,own){return kind==="models"?own.length:kind==="fav"?own.filter(f=>f.fav).length:own.reduce((n,f)=>n+physicalQty(f),0);}
+function vxCsv(own){const cell=v=>'"'+String(v??"").replace(/^[\s]*[=+@-]/,m=>"'"+m).replace(/"/g,'""')+'"';return "\uFEFF"+[["Numer","Nazwa","Ilość","Ulubiona","Cena zapisana PLN"],...own.map(f=>[f.number,f.name,physicalQty(f),f.fav?"Tak":"Nie",f.price??""])].map(row=>row.map(cell).join(";")).join("\r\n");}
+function vxExtra(body,p,own){
+ const button=(label,fn)=>{const b=vxEl("button",label,"btn ghost");b.type="button";b.onclick=fn;return b;};
+ if(vxTab===7){body.append(vxEl("h3","Twoje cele kolekcjonerskie"),vxEl("p","Ustal własne cele. Postęp jest liczony na podstawie aktualnej kolekcji; ustawienia zapisują się na tym urządzeniu."));
+ const goals=Array.isArray(p.goals)?p.goals:[];const labels={copies:"Egzemplarze",models:"Różne modele",fav:"Ulubione modele"};const form=vxEl("div",undefined,"vx-grid"),kind=vxEl("select",undefined,"field"),target=vxEl("input",undefined,"field");for(const [v,n] of Object.entries(labels)){const o=vxEl("option",n);o.value=v;kind.append(o);}target.type="number";target.min="1";target.max="100000";target.step="1";target.value="100";target.setAttribute("aria-label","Liczba docelowa");kind.setAttribute("aria-label","Rodzaj celu");form.append(kind,target,button("Dodaj cel",()=>{const n=Number(target.value);if(!Number.isInteger(n)||n<1||n>100000)return toast("Wpisz liczbę od 1 do 100000");if(goals.length>=20)return toast("Maksymalnie 20 celów");p.goals=[...goals,{kind:kind.value,target:n}];vxSave(p);vxRender();}));body.append(form);
+ const list=vxEl("div",undefined,"vx-list");goals.forEach((g,i)=>{if(!labels[g.kind]||!Number.isFinite(g.target)||g.target<=0)return;const n=vxGoalValue(g.kind,own),d=vxTile(list,labels[g.kind],n+" / "+g.target+(n>=g.target?" · Ukończono!":""));vxBar(d,n,g.target);d.append(button("Usuń cel",()=>{p.goals=goals.filter((_,j)=>j!==i);vxSave(p);vxRender();}));});if(!goals.length)list.append(vxEl("p","Nie masz jeszcze żadnego celu."));body.append(list);}
+ if(vxTab===8){body.append(vxEl("h3","Porównywarka figurek"),vxEl("p","Wybierz dwa modele z kolekcji i porównaj dane katalogowe."));const picks=[],out=vxEl("div",undefined,"vx-grid");for(let i=0;i<2;i++){const sel=vxEl("select",undefined,"field");sel.setAttribute("aria-label","Figurka "+(i+1));own.forEach((f,j)=>{const o=vxEl("option",f.name+" · "+f.number);o.value=String(j);sel.append(o);});sel.value=String(Math.min(i,own.length-1));picks.push(sel);body.append(sel);sel.onchange=paint;}function paint(){out.replaceChildren();for(const sel of picks){const f=own[Number(sel.value)];if(!f)continue;const d=vxFig(out,f);d.append(vxEl("p","Numer: "+(f.number||"—")),vxEl("p","Egzemplarze: "+physicalQty(f)),vxEl("p","Elementy: "+(f.parts??"—")),vxEl("p","Kategoria: "+(vxRarity(f.number)?.name||"Brak danych")));d.append(button("Sprawdź cenę rynkową",()=>marketOpen(f)));}}if(!own.length)body.append(vxEl("p","Najpierw dodaj figurki."));body.append(out);paint();}
+ if(vxTab===9){body.append(vxEl("h3","Eksport kolekcji"),vxEl("p","Zapisz listę posiadanych modeli i ilości w pliku CSV. Nie zawiera zdjęć, danych logowania ani informacji o osobach."));body.append(button("Pobierz CSV",()=>{const url=URL.createObjectURL(new Blob([vxCsv(own)],{type:"text/csv;charset=utf-8"}));const a=vxEl("a");a.href=url;a.download="minifig-vault-kolekcja.csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}));}
+}
+function vxRender(){const p=vxPrefs(),own=ownedFigs(),body=$("vxBody");body.replaceChildren();const tabs=["Gablotka","Rzadkość","Album","Pokazowe","Statystyki","Drzewko","Historia","Cele","Porównanie","Eksport"];$("vxTabs").replaceChildren(...tabs.map((name,i)=>{const b=vxEl("button",name,"btn"+(i===vxTab?"":" ghost"));b.type="button";b.onclick=()=>{vxTab=i;vxRender();};return b;}));const grid=vxEl("div",undefined,"vx-grid");
 if(vxTab===0){body.append(vxEl("p","Gablotka 3D – wybierz tło i figurki pokazowe. Ustawienia są lokalne."));const sel=vxEl("select",undefined,"field");for(const [v,n] of [["dark","Grafit"],["gold","Złoto"],["ice","Lód"]]){const o=vxEl("option",n);o.value=v;sel.append(o);}sel.value=p.theme||"dark";sel.onchange=()=>{p.theme=sel.value;vxSave(p);vxRender();};body.append(sel);const shelf=vxEl("div",undefined,"vx-shelf vx-grid");shelf.dataset.theme=sel.value;const chosen=own.filter(f=>(p.show||[]).includes(f.id));(chosen.length?chosen:own.slice(0,12)).forEach(f=>vxFig(shelf,f));if(!shelf.children.length)shelf.append(vxEl("p","Dodaj pierwszą figurkę."));body.append(shelf);}
 if(vxTab===1){body.append(vxEl("p","Umowna rzadkość katalogowa według liczby różnych figurek w najmniejszej przypisanej serii. Nie jest to rzadkość rynkowa ani wycena."));for(let i=0;i<6;i++){const d=vxTile(grid,vxNames[i],own.filter(f=>vxRarity(f.number)?.i===i).length);d.style.borderColor=vxColors[i];}vxTile(grid,"Brak danych",own.filter(f=>!vxRarity(f.number)).length);body.append(grid);}
-if(vxTab===2){body.append(vxEl("p","Postęp serii obecnych w kolekcji. Liczone są unikatowe numery katalogowe."));const list=vxEl("div",undefined,"vx-list");for(const a of vxAlbum()){const d=vxTile(list,a.name,a.n+"/"+a.total+(a.n===a.total?" 🏆":""));vxBar(d,a.n,a.total);if(a.n===a.total)d.style.borderColor="#eab308";}if(!list.children.length)list.append(vxEl("p","Brak rozpoczętych serii."));body.append(list);}
+if(vxTab===2){body.append(vxEl("p","Postęp serii obecnych w kolekcji. Liczone są unikatowe numery katalogowe."));const list=vxEl("div",undefined,"vx-list");for(const a of vxAlbum()){const d=vxTile(list,a.name,a.n+"/"+a.total+(a.n===a.total?" 🏆":""));vxBar(d,a.n,a.total);if(a.n===a.total)d.style.borderColor="#eab308";else{const b=vxEl("button","Brakujące figurki ("+(a.total-a.n)+")","btn ghost");b.type="button";b.onclick=()=>{const old=d.querySelector(".vx-missing");if(old){old.remove();return;}const have=ownedNums(),nums=vxSeries().get(a.id)||new Set(),missing=[...nums].filter(n=>!have.has(n)),g=vxEl("div",undefined,"vx-grid vx-missing");let offset=0;const more=vxEl("button","Pokaż więcej","btn ghost");more.type="button";const add=()=>{more.remove();for(const n of missing.slice(offset,offset+24)){const f=catalogFigByNum.get(n);if(!f)continue;const tile=vxFig(g,f),go=vxEl("button","Sprawdź cenę","btn ghost");go.type="button";go.onclick=()=>marketOpen(f);tile.append(go);}offset+=24;if(offset<missing.length)g.append(more);};more.onclick=add;d.append(g);add();};d.append(b);}}if(!list.children.length)list.append(vxEl("p","Brak rozpoczętych serii."));body.append(list);}
 if(vxTab===3){body.append(vxEl("p","Wybierz maksymalnie pięć figurek do profilu i gabloty."));const selected=new Set(p.show||[]);const search=vxEl("input",undefined,"field");search.placeholder="Szukaj figurki";const list=vxEl("div",undefined,"vx-grid");const paint=()=>{list.replaceChildren();const q=search.value.toLowerCase();for(const f of own.filter(f=>f.name.toLowerCase().includes(q)||String(f.number).toLowerCase().includes(q)).slice(0,100)){const d=vxFig(list,f),b=vxEl("button",selected.has(f.id)?"✓ Wybrana":"Wybierz","btn ghost");b.type="button";b.onclick=()=>{if(selected.has(f.id))selected.delete(f.id);else if(selected.size<5)selected.add(f.id);else return toast("Maksymalnie 5 figurek");p.show=[...selected];vxSave(p);paint();};d.append(b);}};search.oninput=paint;body.append(search,list);paint();}
 if(vxTab===4){vxTile(grid,"Wszystkie egzemplarze",totalMinifigs());vxTile(grid,"Różne pozycje",own.length);vxTile(grid,"Duplikaty",totalMinifigs()-own.length);vxTile(grid,"Ukończone serie",vxAlbum().filter(a=>a.n===a.total).length);vxTile(grid,"Wydatki zapisane",money(own.reduce((a,f)=>a+(f.price||0),0)));vxTile(grid,"Największa liczba kopii",maxQty());body.append(grid);const months=new Map();for(const f of own){if(!f.added)continue;const d=new Date(f.added);if(!Number.isFinite(+d))continue;const k=d.toISOString().slice(0,7);months.set(k,(months.get(k)||0)+1);}const list=vxEl("div",undefined,"vx-list");const max=Math.max(1,...months.values());for(const [k,n] of [...months].sort().slice(-24)){const d=vxTile(list,k,n);vxBar(d,n,max);}body.append(vxEl("h3","Dodane pozycje według miesiąca"),list);}
 if(vxTab===5){const branches=[["Kolekcjoner",totalMinifigs(),[10,50,100,250,500]],["Odkrywca serii",seriesCount(),[1,3,5,10,20]],["Koneser",favCount(),[1,5,10,20,50]]];for(const [name,n,levels] of branches){const d=vxEl("div",undefined,"vx-tile");d.append(vxEl("h3",name));for(const [i,target] of levels.entries()){d.append(vxEl("p",(n>=target?"🏅":"🔒")+" "+name+" "+(i+1)+" · "+Math.min(n,target)+"/"+target));vxBar(d,n,target);}grid.append(d);}body.append(grid);}
+if(vxTab>=7)vxExtra(body,p,own);
 if(vxTab===6){body.append(vxEl("p","Historia według zapisanej daty dodania. Nie obejmuje usuniętych pozycji."));const list=vxEl("div",undefined,"vx-list");for(const f of [...own].sort((a,b)=>b.added-a.added).slice(0,200)){const date=f.added?new Date(f.added):null;vxTile(list,date&&Number.isFinite(+date)?date.toLocaleDateString("pl-PL"):"Brak daty",f.name);}body.append(list);}
 }
 $("vaultPlus").onclick=()=>{if(!user)return;vxRender();$("vaultDlg").showModal();};$("vxClose").onclick=()=>$("vaultDlg").close();$("tabColl").parentElement.style.flexWrap="wrap";
@@ -4735,7 +4759,7 @@ $("vaultPlus").onclick=()=>{if(!user)return;vxRender();$("vaultDlg").showModal()
 document.addEventListener("keydown", (e) => {
   if (e.key !== "/" || e.ctrlKey || e.metaKey) return;
   const tag = (document.activeElement && document.activeElement.tagName) || "";
-  if (/INPUT|TEXTAREA|SELECT/.test(tag) || $("app").hidden) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(tag) || $("app").hidden || document.querySelector("dialog[open]")) return;
   e.preventDefault();
   $("search").focus();
 });
