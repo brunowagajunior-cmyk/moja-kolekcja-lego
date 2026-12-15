@@ -538,7 +538,18 @@ body{background-image:radial-gradient(ellipse at 12% 0%,#eab30812,transparent 45
 #vxBody .vx-grid{align-items:stretch}
 #vxBody .vx-tile strong{font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){#vxBody .vx-list>.vx-tile{transition:none}}
-</style><style>.vx-group-editor{margin-top:12px;padding:12px;border:1px solid #8794ab44;border-radius:12px}.vx-group-editor .chk{padding:8px 0;overflow-wrap:anywhere}.vx-group-editor .field{width:100%}.ver{overflow-wrap:anywhere;text-align:center}</style></head>
+</style><style>.vx-group-editor{margin-top:12px;padding:12px;border:1px solid #8794ab44;border-radius:12px}.vx-group-editor .chk{padding:8px 0;overflow-wrap:anywhere}.vx-group-editor .field{width:100%}.ver{overflow-wrap:anywhere;text-align:center}</style><style>
+body.bg-winter,body.bg-spring,body.bg-summer,body.bg-autumn{background:var(--paper)}
+.seasonParticle{animation:seasonFloat 16s linear infinite;transform-box:fill-box}
+@keyframes seasonFloat{0%{transform:translate(0,-80px);opacity:0}15%,80%{opacity:.7}100%{transform:translate(85px,180px);opacity:0}}
+.card,.tile{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease}
+.card .thumb{background-image:radial-gradient(ellipse at 50% 20%,#ffffff24,transparent 70%)}
+.card .thumb img{transition:transform .35s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 5px 4px #0002)}
+@media(hover:hover){.card:hover .thumb img{transform:scale(1.045)}}
+.scene svg{animation:seasonReveal .65s ease-out}
+@keyframes seasonReveal{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.seasonParticle,.scene svg{animation:none}.card,.tile,.card .thumb img{transition:none}}
+</style></head>
 <body>
 <div id="boot" class="boot" aria-hidden="true">
   <div class="boot-center">
@@ -730,7 +741,7 @@ body{background-image:radial-gradient(ellipse at 12% 0%,#eab30812,transparent 45
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 2.6 · Ultra Super Duper Limited Pro Ultimate Multi Vulti Dulti Edition</div>
+<div class="ver">wersja 2.7 · Cinematic Edition</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -898,7 +909,7 @@ body{background-image:radial-gradient(ellipse at 12% 0%,#eab30812,transparent 45
         <option value="sky" data-i18n="bgSky">Niebo i smoki</option>
         <option value="space" data-i18n="bgSpace">Kosmos</option>
         <option value="castle" data-i18n="bgCastle">Zamek nocą</option>
-        <option value="sea" data-i18n="bgSea">Morze</option>
+        <option value="sea" data-i18n="bgSea">Morze</option><option value="season-auto">Automatyczne sezonowe</option><option value="winter">Zimowy krajobraz</option><option value="spring">Wiosenny ogród</option><option value="summer">Letni zachód słońca</option><option value="autumn">Jesienny las</option>
       </select>
     </label>
     <label class="chk"><input type="checkbox" id="s-bricks" /> <span data-i18n="bricks">Klocki w tle</span></label>
@@ -1762,14 +1773,16 @@ function applyI18n() {
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
 }
+function seasonalTheme(month){return month===12||month<=2?"winter":month<=5?"spring":month<=8?"summer":"autumn";}
 function applyVisual() {
   const unlocked = localStorage.getItem(secretKey()) === "1";
-  if (!["classic", "sky", "space", "castle", "sea"].concat(unlocked ? ["klockowe"] : []).includes(S.bg)) S.bg = "classic";
-  const isScene = S.bg !== "classic";
-  document.body.className = "bg-" + S.bg
+  if (!["classic", "sky", "space", "castle", "sea","season-auto","winter","spring","summer","autumn"].concat(unlocked ? ["klockowe"] : []).includes(S.bg)) S.bg = "classic";
+  const bg=S.bg==="season-auto"?seasonalTheme(new Date().getMonth()+1):S.bg;
+  const isScene = bg !== "classic";
+  document.body.className = "bg-" + bg
     + ((S.bricks && !isScene) ? "" : " no-bricks")
     + (S.anim ? "" : " no-anim")
-    + (DARK_SCENES.includes(S.bg) ? " dark-scene" : "");
+    + (DARK_SCENES.includes(bg) ? " dark-scene" : "");
   applyScene();
 }
 
@@ -1996,6 +2009,11 @@ function brickGrid(cols, rows) {
   }
   return g;
 }
+function seasonLandscape(bg){
+const palettes={winter:["#162e50","#a9d0e8","#e9f6ff","#799ab4","#d8e9f5","#fff"],spring:["#739fc0","#f8e3d4","#fff0bb","#658b79","#b1cf9d","#ffd3e4"],summer:["#483d70","#ffb47c","#fff1a8","#536e82","#487c82","#ffe2a4"],autumn:["#51415c","#e9ad78","#ffe2a6","#89615c","#b97a4b","#e9a14d"]};const [sky,horizon,sun,far,near,particle]=palettes[bg];const winter=bg==="winter";let trees="",flakes="";
+for(let i=0;i<17;i++){const x=i*106-45,y=690+(i*37%100),h=90+(i*53%150);trees+=winter?`<g transform="translate(${x} ${y})"><path d="M-5 0V-${h}H5V0" fill="#534c50"/><path d="M0 -${h} L-${h*.32} -20 H${h*.32}Z" fill="#355b69"/><path d="M0 -${h} L-${h*.23} -${h*.32} L0 -${h*.42} L${h*.23} -${h*.32}Z" fill="#eaf7ff" opacity=".8"/></g>`:`<g transform="translate(${x} ${y})"><path d="M0 0Q-8 -${h*.5} 0 -${h*.8}" stroke="#59494a" stroke-width="9" fill="none"/><ellipse cy="-${h*.65}" rx="${h*.28}" ry="${h*.4}" fill="${near}"/><ellipse cx="-18" cy="-${h*.8}" rx="${h*.19}" ry="${h*.25}" fill="${particle}" opacity=".45"/></g>`;}
+for(let i=0;i<30;i++){const x=(i*173)%1600,y=(i*97)%900,r=2+i%4;flakes+=`<circle class="seasonParticle" style="animation-duration:${12+i%9}s;animation-delay:-${i%13}s" cx="${x}" cy="${y}" r="${r}" fill="${particle}" opacity=".65"/>`;}
+return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="seasonSky" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset="1" stop-color="${horizon}"/></linearGradient><radialGradient id="seasonGlow"><stop stop-color="${sun}" stop-opacity=".85"/><stop offset="1" stop-color="${sun}" stop-opacity="0"/></radialGradient></defs><rect width="1600" height="900" fill="url(#seasonSky)"/><circle cx="1190" cy="210" r="220" fill="url(#seasonGlow)"/><circle cx="1190" cy="210" r="62" fill="${sun}" opacity=".8"/><path d="M0 580L240 300 410 470 650 250 910 520 1170 350 1600 590V900H0Z" fill="${far}" opacity=".65"/><path d="M0 660Q320 480 650 650T1250 580T1600 650V900H0Z" fill="${near}"/><g opacity=".8">${trees}</g><path d="M0 820Q400 720 800 820T1600 790V900H0Z" fill="${near}"/><g>${flakes}</g></svg>`;}
 function applyScene() {
   const sc = $("scene");
   if (S.bg === "classic") { sc.hidden = true; sc.replaceChildren(); return; }
@@ -2007,7 +2025,8 @@ function applyScene() {
   }
   sc.className = "scene";
   sc.hidden = false;
-  sc.innerHTML = SCENE_SVG[S.bg]();
+  const bg=S.bg==="season-auto"?seasonalTheme(new Date().getMonth()+1):S.bg;
+  sc.innerHTML = ["winter","spring","summer","autumn"].includes(bg)?seasonLandscape(bg):SCENE_SVG[bg]();
 }
 
 applyVisual();
