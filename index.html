@@ -444,7 +444,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 #gcv{border-color:#263244;box-shadow:0 0 0 2px #94a3b8,0 6px 0 #111827,0 14px 32px rgba(0,0,0,.32)}
 .wbtn{border-radius:10px}.wbtn.on{box-shadow:0 3px 0 #1d1d1b,0 0 10px rgba(250,204,21,.5)}
 .gm-hint{box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
-/* 14.55 */
+/* 14.56 */
 .splash-art .figwrap ellipse[ry='2.3']{transform-box:fill-box;transform-origin:center;animation:blink1424 5s infinite}
 @keyframes blink1424{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
 .splash .bg-brick:hover{filter:brightness(1.15) drop-shadow(0 0 7px #fff)}
@@ -454,7 +454,7 @@ body.no-anim .splash-art .figwrap ellipse[ry='2.3']{animation:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-/* v14.55: visual polish only; existing button geometry retained */
+/* v14.56: visual polish only; existing button geometry retained */
 button{background-image:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 48%,rgba(0,0,0,.09));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 5px rgba(0,0,0,.12);transition:filter .16s ease,box-shadow .16s ease}
 button:hover:not(:disabled){filter:brightness(1.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 9px rgba(0,0,0,.2)}
 button:active:not(:disabled){filter:brightness(.92);box-shadow:inset 0 2px 5px rgba(0,0,0,.22)}
@@ -489,7 +489,7 @@ button:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.55</div>
+<div class="splash-version">v14.56</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -652,7 +652,7 @@ button:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.55 · Studio kolekcjonera</div>
+<div class="ver">wersja 14.56 · test cen rynkowych</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -696,7 +696,7 @@ button:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
       <textarea id="f-notes" class="field" maxlength="600"></textarea>
     </label>
 
-    <div id="histBox" class="histbox" hidden>
+    <div id="marketInline" class="histbox" hidden><b>Wartość rynkowa · test BrickVault</b><p id="marketInlineStatus" role="status"></p><pre id="marketInlineDebug" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:25vh;overflow:auto"></pre></div><div id="histBox" class="histbox" hidden>
       <div class="hist-head"><b>Historia cen</b><a id="h-bl" href="#" target="_blank" rel="noopener">Sprawdź na BrickLink ↗</a></div>
       <svg id="h-chart" class="hist-chart" viewBox="0 0 300 150" aria-label="Wykres cen"></svg>
       <p id="h-empty" class="subtitle" hidden>Dodaj co najmniej dwie ceny z różnych dat, żeby zobaczyć wykres.</p>
@@ -751,7 +751,7 @@ button:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
     </div>
   </div>
 </dialog>
-<dialog id="vaultDlg"><div class="vx-head"><h2>✦ Studio kolekcjonera</h2><button class="btn ghost" id="vxClose" type="button">Zamknij</button></div><div id="vxTabs" class="vx-tabs"></div><div id="vxBody"></div></dialog><dialog id="profDlg">
+<dialog id="vaultDlg"><div class="vx-head"><h2>✦ Studio kolekcjonera</h2><button class="btn ghost" id="vxClose" type="button">Zamknij</button></div><div id="vxTabs" class="vx-tabs"></div><div id="vxBody"></div></dialog><dialog id="marketDlg"><div class="dlg"><h2 id="marketTitle"></h2><p id="marketStatus" role="status"></p><pre id="marketDebug" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:35vh;overflow:auto"></pre><button id="marketClose" class="btn ghost" type="button">Zamknij</button></div></dialog><dialog id="profDlg">
   <div class="dlg">
     <h2>Mój profil</h2>
     <div id="avGrid" class="avgrid"></div>
@@ -1350,7 +1350,7 @@ function render() {
         });
       }
       return makeCard({
-        name: it.name, number: it.number, parts: it.parts, img: it.img,
+        name: it.name, number: it.number, parts: it.parts, img: it.img, onOpen: () => marketOpen(it),
         heart: { on: wished || (inColl && !!row.fav), onClick: () => heartBase(it, row) },
         extra: stepBase,
         btn: inColl ? { text: t("inColl"), onClick: () => removeCatalog(it.number) } : null
@@ -1420,6 +1420,7 @@ async function openDialog(f) {
   del.hidden = !f;
   del.textContent = t("del");
   $("dlg").showModal();
+  marketTest(f,$("marketInline"),$("marketInlineStatus"),$("marketInlineDebug"));
   $("f-name").focus();
   if (f) {
     const p = await getPhoto(f.id);
@@ -4616,6 +4617,25 @@ document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("clic
 $("startBtn").addEventListener("click", launchSplash);
 
 
+/* Diagnostyka publicznego MCP: pojedyncze zapytanie po otwarciu figurki */
+let marketSeq=0,marketAbort=null;
+async function marketTest(f,box,status,debug){
+ const seq=++marketSeq;if(marketAbort)marketAbort.abort();debug.textContent="";box.hidden=!f;
+ if(!f)return;const number=String(f.number||"").trim();if(!number){status.textContent="Brak numeru katalogowego.";return;}
+ const controller=new AbortController();marketAbort=controller;const timer=setTimeout(()=>controller.abort(),15000);
+ status.textContent="Sprawdzam połączenie z BrickVault…";
+ try{
+ const response=await fetch("https://brickvault.app/mcp",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"},credentials:"omit",signal:controller.signal,body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"get_minifig_price",arguments:{figure:number}}})});
+ const raw=await response.text();if(seq!==marketSeq)return;
+ let data;try{data=JSON.parse(raw);}catch{const lines=raw.split(/\r?\n/).filter(x=>x.startsWith("data:"));for(const line of lines){try{const d=JSON.parse(line.slice(5));if(d.result||d.error)data=d;}catch{}}}
+ status.textContent=!response.ok?"Błąd HTTP "+response.status:data?.error||data?.result?.isError?"API zwróciło błąd":data?.result?"Połączenie działa — odpowiedź testowa API":"Odpowiedź w nieznanym formacie";
+ debug.textContent=(data?JSON.stringify(data,null,2):raw).slice(0,3500);
+ }catch(e){if(seq===marketSeq){status.textContent=e.name==="AbortError"?"Przekroczono czas oczekiwania (15 s).":"Nie udało się połączyć. Możliwa blokada CORS lub problem sieciowy.";debug.textContent=e.name+": "+e.message;}}
+ finally{clearTimeout(timer);}
+}
+function marketOpen(f){$("marketTitle").textContent=f.name;$("marketDlg").showModal();marketTest(f,$("marketDlg"),$("marketStatus"),$("marketDebug"));}
+$("marketClose").onclick=()=>$("marketDlg").close();
+for(const id of ["marketDlg","dlg"])$(id).addEventListener("close",()=>{marketSeq++;if(marketAbort)marketAbort.abort();});
 /* Studio kolekcjonera: dane pochodne, bez migracji bazy */
 const vxNames=["Zwykła","Niezwykła","Rzadka","Epicka","Legendarna","Mityczna"],vxColors=["#94a3b8","#22c55e","#38bdf8","#a78bfa","#eab308","#e879f9"];
 let vxTab=0,vxSeriesCache=null,vxSeriesSource=null;
