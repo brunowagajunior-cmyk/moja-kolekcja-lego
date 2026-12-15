@@ -444,7 +444,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 #gcv{border-color:#263244;box-shadow:0 0 0 2px #94a3b8,0 6px 0 #111827,0 14px 32px rgba(0,0,0,.32)}
 .wbtn{border-radius:10px}.wbtn.on{box-shadow:0 3px 0 #1d1d1b,0 0 10px rgba(250,204,21,.5)}
 .gm-hint{box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
-/* 14.47 */
+/* 14.48 */
 .splash-art .figwrap ellipse[ry='2.3']{transform-box:fill-box;transform-origin:center;animation:blink1424 5s infinite}
 @keyframes blink1424{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
 .splash .bg-brick:hover{filter:brightness(1.15) drop-shadow(0 0 7px #fff)}
@@ -454,7 +454,7 @@ body.no-anim .splash-art .figwrap ellipse[ry='2.3']{animation:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-/* v14.47: visual polish only; existing button geometry retained */
+/* v14.48: visual polish only; existing button geometry retained */
 button{background-image:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 48%,rgba(0,0,0,.09));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 5px rgba(0,0,0,.12);transition:filter .16s ease,box-shadow .16s ease}
 button:hover:not(:disabled){filter:brightness(1.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 9px rgba(0,0,0,.2)}
 button:active:not(:disabled){filter:brightness(.92);box-shadow:inset 0 2px 5px rgba(0,0,0,.22)}
@@ -487,7 +487,7 @@ button:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.47</div>
+<div class="splash-version">v14.48</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -650,7 +650,7 @@ button:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.47 · przemiana Szkieleta</div>
+<div class="ver">wersja 14.48 · przemiana Szkieleta</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -3992,7 +3992,7 @@ $("pf-save").addEventListener("click", async () => {
     if(q.stage==="fail"){if(q.t>=1100){st.lives=0;endGame();}return;}const fast=q.hp<=2?1.25:q.hp<=4?1.12:1;
     if(q.stage==="warn"){q.x=W/2;q.y=95;if(q.t>=1100){q.attack=q.hp===1?(q.finalSalvos?0:3):[0,2,1,3,2,0,3,1][q.cycle%8];q.safe=W/2;q.gap=0;q.portalCount=0;q.dir=q.cycle%2?1:-1;ghostStage(q,"attack");q.next=0;q.didHit=false;if(q.attack===1){q.diveX=Math.max(40,Math.min(W-40,st.x));q.next=5400;q.serial=0;q.splash=false;}}}
     else if(q.stage==="attack"){if(q.attack===0){q.x=W/2+Math.sin(q.t/550)*W*.24;if(q.t>=q.next&&q.next<2700){q.next+=850/fast;q.mouthBurst=320;for(let i=-2;i<=2;i++)q.balls.push({x:q.x,y:q.y+45,vx:i*1.35*fast,vy:3.1*fast});}}
-      else if(q.attack===1){const u=q.t,sm=p=>{p=Math.max(0,Math.min(1,p));return p*p*(3-2*p);};if(u<700){q.x=W/2;q.y=95-250*sm(u/700);}else if(u<1500){q.x=q.diveX;q.y=-150;}else if(u<1850){q.y=-150+(H+240)*Math.pow((u-1500)/350,1.3);if(Math.abs(q.x-st.x)<pw+32&&Math.abs(q.y-st.py)<48)hit();}else if(u<4400){q.x=48;q.y=H+100;if(!q.splash){q.splash=true;lavaSplash(q.diveX,38);}}else{q.x=48;q.y=H+80-180*sm((u-4400)/1000);if(u>=q.next&&q.next<15400){const n=q.serial++,kind=n%4;q.next+=1650/fast;q.mouthBurst=320;const base=st.py-27,amp=28+n%3*13;q.balls.push({x:78,y:base,base,amp,age:0,kind,side:true,r:6+n%3*3,vx:(1.65+n%4*.43)*fast*.8,vy:0,phase:Math.sin(n*1.7)>.35?Math.PI-Math.asin(Math.sin(n*1.7)):n*1.7,lift:Math.sin(n*1.7)>.35});}if(u>=15400){const p=sm((u-15400)/700);q.x=48+(W/2-48)*p;q.y=H-100+(95-H+100)*p;}}}
+      else if(q.attack===1){const u=q.t,sm=p=>{p=Math.max(0,Math.min(1,p));return p*p*(3-2*p);};if(u<700){q.x=W/2;q.y=95-250*sm(u/700);}else if(u<1500){q.x=q.diveX;q.y=-150;}else if(u<1850){q.y=-150+(H+240)*Math.pow((u-1500)/350,1.3);if(Math.abs(q.x-st.x)<pw+32&&Math.abs(q.y-st.py)<48)hit();}else if(u<4400){q.x=48;q.y=H+100;if(!q.splash){q.splash=true;lavaSplash(q.diveX,38);}}else{q.x=48;q.y=H+80-180*sm((u-4400)/1000);if(u>=q.next&&q.next+1650/fast<15400){const n=q.serial++,kind=n%4;q.next+=1650/fast;q.mouthBurst=320;const base=st.py-27,amp=28+n%3*13;q.balls.push({x:78,y:base,base,amp,age:0,kind,side:true,r:6+n%3*3,vx:(1.65+n%4*.43)*fast*.8,vy:0,phase:Math.sin(n*1.7)>.35?Math.PI-Math.asin(Math.sin(n*1.7)):n*1.7,lift:Math.sin(n*1.7)>.35});}if(u>=15400){const p=sm((u-15400)/700);q.x=48+(W/2-48)*p;q.y=H-100+(95-H+100)*p;}}}
       else if(q.attack===2){q.safe=W/2+Math.sin(Math.max(0,q.t-1000)/850*fast)*W*.28;if(q.t>=1000&&q.t<4800&&Math.abs(st.x-q.safe)>W*.16)hit();}else if(q.attack===3){if(q.t>=q.next&&q.portalCount<Math.ceil(3600/(850/fast))+3+(q.hp===1?3:0)){q.gap=(q.cycle+Math.floor(q.next/700))%5;q.next+=850/fast;q.portalCount++;const types=[0,1,2,3,4,5];for(let j=types.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[types[j],types[k]]=[types[k],types[j]];}q.portalTypes=[];for(let i=0;i<5;i++)if(i!==q.gap){const type=types.pop();q.portalTypes[i]=type;q.balls.push({x:W*(i+.5)/5,y:155,vx:0,vy:3.4*fast,r:9,portalType:type});}}}
       if(q.t>=(q.attack===2?5200:q.attack===3?4700+(q.hp===1?5100:2550)/fast:q.attack===1?16100:3400)){if(q.hp===1&&(q.attack===3||(q.finalSalvos||0)<2)){q.finalSalvos=(q.finalSalvos||0)+1;ghostStage(q,"warn");}else{ghostStage(q,"weak");q.x=W/2;q.y=95;q.drops=[{x:Math.max(pw,Math.min(W-pw,st.x)),y:10,heart:false,final:q.hp===1}];if(q.hp===1){q.finalNext=0;q.hover=0;q.collected=false;}else if(st.lives<4&&q.cycle%2===1)q.drops.push({x:W/2,y:-65,heart:true});}}}
     else if(q.stage==="weak"){if(q.hp===1){if(!q.collected&&q.t>=q.finalNext){q.finalNext=q.t+850;const type=Math.floor(Math.random()*7);q.balls.push({x:25+Math.random()*(W-50),y:-20,vx:0,vy:4.7+Math.random()*1.1,r:10,portalType:type});}if(!q.collected&&q.hover>=14000){ghostStage(q,"fail");q.balls=[];q.drops=[];musicStop();boom(.8);return;}}else if(q.t>=6500){q.drops=[];q.cycle++;ghostStage(q,"warn");}}
