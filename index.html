@@ -444,7 +444,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 #gcv{border-color:#263244;box-shadow:0 0 0 2px #94a3b8,0 6px 0 #111827,0 14px 32px rgba(0,0,0,.32)}
 .wbtn{border-radius:10px}.wbtn.on{box-shadow:0 3px 0 #1d1d1b,0 0 10px rgba(250,204,21,.5)}
 .gm-hint{box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
-/* 14.57 */
+/* 14.58 */
 .splash-art .figwrap ellipse[ry='2.3']{transform-box:fill-box;transform-origin:center;animation:blink1424 5s infinite}
 @keyframes blink1424{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
 .splash .bg-brick:hover{filter:brightness(1.15) drop-shadow(0 0 7px #fff)}
@@ -454,7 +454,7 @@ body.no-anim .splash-art .figwrap ellipse[ry='2.3']{animation:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-/* v14.57: visual polish only; existing button geometry retained */
+/* v14.58: visual polish only; existing button geometry retained */
 button{background-image:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 48%,rgba(0,0,0,.09));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 5px rgba(0,0,0,.12);transition:filter .16s ease,box-shadow .16s ease}
 button:hover:not(:disabled){filter:brightness(1.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 9px rgba(0,0,0,.2)}
 button:active:not(:disabled){filter:brightness(.92);box-shadow:inset 0 2px 5px rgba(0,0,0,.22)}
@@ -489,7 +489,7 @@ button:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.57</div>
+<div class="splash-version">v14.58</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -652,7 +652,7 @@ button:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.57 · test cen rynkowych</div>
+<div class="ver">wersja 14.58 · test cen rynkowych</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -1362,7 +1362,7 @@ function render() {
       img: isCatalogRow(it) ? (catalogByNum.get(it.number) || "") : "",
       extra: isCatalogRow(it) ? stepper(it.qty || 1, t("setQty"), (n) => setQty(it, n)) : null,
       btn: isCatalogRow(it) ? { text: t("inColl"), onClick: () => removeCatalog(it.number) } : null,
-      onOpen: () => openDialog(it)
+      onOpen: () => marketOpen(it)
     });
   };
   $("grid").replaceChildren(...list.slice(0, shown).map(cardOf));
