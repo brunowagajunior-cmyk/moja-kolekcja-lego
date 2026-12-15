@@ -511,6 +511,18 @@ body{background-image:radial-gradient(ellipse at 12% 0%,#eab30812,transparent 45
 #vaultDlg[open],#marketDlg[open]{animation:vaultEnter .22s ease-out}
 @keyframes vaultEnter{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#vaultDlg[open],#marketDlg[open]{animation:none}}
+</style><style>
+#vaultDlg .vx-shelf[data-theme=space]{background:radial-gradient(ellipse at top,#34466d,#101629 75%)}
+#vaultDlg .vx-shelf[data-theme=forest]{background:radial-gradient(ellipse at top,#326b58,#102e29 75%)}
+#vaultDlg .vx-shelf[data-theme=royal]{background:radial-gradient(ellipse at top,#694783,#261b40 75%)}
+#vaultDlg .vx-shelf[data-theme=space] .vx-tile,#vaultDlg .vx-shelf[data-theme=forest] .vx-tile,#vaultDlg .vx-shelf[data-theme=royal] .vx-tile{background:#ffffff12;color:#fff;border-color:#ffffff30}
+#vaultDlg .vx-shelf .vx-tile img{transition:transform .25s,filter .25s}
+#vaultDlg .vx-shelf .vx-tile:hover img{transform:translateY(-3px);filter:drop-shadow(0 10px 7px #0006)}
+#marketDebug svg{background:linear-gradient(180deg,#8794ab08,#8794ab18);border-radius:8px}
+.armySection{background-image:linear-gradient(110deg,#8794ab35,transparent);letter-spacing:.015em}
+#vaultOverview>div{background-image:linear-gradient(135deg,#8794ab12,transparent);border-top:2px solid #8794ab55}
+#vaultDlg .vx-tile:focus-within{outline:2px solid #60a5fa;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#vaultDlg .vx-shelf .vx-tile img{transition:none}}
 </style></head>
 <body>
 <div id="boot" class="boot" aria-hidden="true">
@@ -672,7 +684,7 @@ body{background-image:radial-gradient(ellipse at 12% 0%,#eab30812,transparent 45
       <option value="za" data-i18n="o_za">Nazwa Z–A</option>
       <option value="parts-asc" data-i18n="o_parts-asc">Najmniej elementów</option>
       <option value="parts-desc" data-i18n="o_parts-desc">Najwięcej elementów</option>
-      <option value="price-desc" data-i18n="o_price-desc">Najdroższe</option>
+      <option value="price-desc" data-i18n="o_price-desc">Najdroższe</option><option value="qty-desc">Najwięcej kopii</option><option value="number">Numer katalogowy</option>
     </select>
     <button id="add" class="btn" type="button" data-i18n="add" hidden>Dodaj figurkę</button>
   </div>
@@ -684,7 +696,7 @@ body{background-image:radial-gradient(ellipse at 12% 0%,#eab30812,transparent 45
     <div id="tabs" class="tabs"></div>
   </nav>
   <section id="vaultOverview" class="vaultOverview" hidden aria-label="Podsumowanie kolekcji"><div><small>Egzemplarze</small><strong id="voCopies">0</strong></div><div><small>Różne modele</small><strong id="voModels">0</strong></div><div><small>Dodatkowe kopie</small><strong id="voDup">0</strong></div><div><small>Ulubione modele</small><strong id="voFav">0</strong></div></section>
-  <div id="vaultTools" class="vaultTools" hidden><label>Filtr kolekcji<select id="vaultFilter" class="field"><option value="all">Wszystkie</option><option value="fav">Ulubione</option><option value="copies">Powtarzające się</option></select></label><label>Widok<select id="vaultView" class="field"><option value="full">Każdy egzemplarz</option><option value="compact">Grupuj kopie</option></select></label><button id="vaultBrowse" class="btn ghost" type="button">Pokaż wszystkie figurki</button></div>
+  <div id="vaultTools" class="vaultTools" hidden><label>Filtr kolekcji<select id="vaultFilter" class="field"><option value="all">Wszystkie</option><option value="fav">Ulubione</option><option value="copies">Powtarzające się</option><option value="single">Pojedyncze egzemplarze</option></select></label><label>Widok<select id="vaultView" class="field"><option value="full">Każdy egzemplarz</option><option value="compact">Grupuj kopie</option></select></label><button id="vaultBrowse" class="btn ghost" type="button">Pokaż wszystkie figurki</button></div>
   <div class="summary">
     <h2 id="count"></h2>
     <span id="spent"></span>
@@ -702,7 +714,7 @@ body{background-image:radial-gradient(ellipse at 12% 0%,#eab30812,transparent 45
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 2.0 · Vault Next (po 15.0)</div>
+<div class="ver">wersja 2.1 · Ultimate Collector</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -1170,9 +1182,10 @@ async function removeCatalog(num) {
 }
 
 /* ---------- Widok listy ---------- */
+function vaultMatch(o,q){const clean=v=>String(v??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l");const terms=clean(q).trim().split(/\s+/).filter(Boolean);const hay=clean([o.name,o.number,o.source,o.from,o.notes].join(" "));const compact=v=>v.replace(/[^a-z0-9]/g,"");return terms.every(t=>hay.includes(t)||(compact(t).length>=4&&compact(clean(o.number)).includes(compact(t))));}
 function currentItems() {
   const q = $("search").value.trim().toLowerCase();
-  const match = (o) => [o.name, o.number, o.source, o.from, o.notes].some((v) => (v || "").toLowerCase().includes(q));
+  const match = (o) => vaultMatch(o,q);
   const base0 = mode === "base" ? (catalog || []).filter((f) => node == null || f.nodes.has(node)) : mode === "wish" ? figs.filter((f) => f.own === false) : ownedFigs().filter((f) => node == null || (nodesOf(f) || new Set()).has(node));
   let list = base0.filter(match);
   if (!list.length && q.length >= 3) list = fuzzyList(base0, q);
@@ -1184,8 +1197,10 @@ function currentItems() {
   else if (order === "parts-asc") list.sort((a, b) => parts(a) - parts(b));
   else if (order === "parts-desc") list.sort((a, b) => parts(b) - parts(a));
   else if (order === "price-desc") list.sort((a, b) => price(b) - price(a));
+  else if(order==="qty-desc"&&mode==="coll")list.sort((a,b)=>physicalQty(b)-physicalQty(a));
+  else if(order==="number")list.sort((a,b)=>collator.compare(String(a.number||""),String(b.number||"")));
   else if (mode === "coll") list.sort((a, b) => b.added - a.added);
-  if (mode === "coll") {if(vaultFilter==="fav")list=list.filter(f=>f.fav);if(vaultFilter==="copies")list=list.filter(f=>physicalQty(f)>1);list.sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0));}
+  if (mode === "coll") {if(vaultFilter==="fav")list=list.filter(f=>f.fav);if(vaultFilter==="copies")list=list.filter(f=>physicalQty(f)>1);if(vaultFilter==="single")list=list.filter(f=>physicalQty(f)===1);list.sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0));}
   return list;
 }
 
@@ -1421,9 +1436,9 @@ function render() {
   const imperial=coll&&Number(node)===9001;
   const groups=new Map();
   const qty=f=>Math.max(1,Math.floor(Number(f.qty)||1));
-  const category=f=>{const n=f.name.toLowerCase();if(/vader|palpatine|emperor|thrawn|tarkin|grand moff|inquisitor|inquisitorius/.test(n))return "Dowódcy";if(/pilot|tie fighter driver/.test(n))return "Piloci imperialni";if(/officer|lieutenant|captain|commander|general|admiral|moff/.test(n))return "Oficerowie imperialni";if(/droid|robot/.test(n))return "Droidy";if(/trooper|stormtrooper|snowtrooper|scout trooper|sandtrooper/.test(n))return "Szturmowcy";if(/guard|sentinel/.test(n))return "Gwardia";return "Pozostałe jednostki";};
+  const category=f=>{const n=String(f.name||"").toLowerCase();if(/death trooper|dark trooper|purge trooper|shadow trooper|incinerator trooper|range trooper/.test(n))return "Jednostki specjalne";if(/scout trooper|biker scout/.test(n))return "Zwiadowcy";if(/snowtrooper|snow trooper|sandtrooper|sand trooper|shore trooper|shoretrooper/.test(n))return "Jednostki terenowe";if(/vader|palpatine|emperor|thrawn|tarkin|grand moff|inquisitor|inquisitorius/.test(n))return "Dowódcy";if(/pilot|tie fighter driver/.test(n))return "Piloci imperialni";if(/officer|lieutenant|captain|commander|general|admiral|moff/.test(n))return "Oficerowie imperialni";if(/droid|robot/.test(n))return "Droidy";if(/trooper|stormtrooper|snowtrooper|scout trooper|sandtrooper/.test(n))return "Szturmowcy";if(/guard|sentinel/.test(n))return "Gwardia";return "Pozostałe jednostki";};
   if(coll){for(const f of list){const key=imperial?category(f):"";if(!groups.has(key))groups.set(key,[]);groups.get(key).push(f);}}
-  const order=["Szturmowcy","Oficerowie imperialni","Piloci imperialni","Droidy","Dowódcy","Gwardia","Pozostałe jednostki"];
+  const order=["Szturmowcy","Jednostki specjalne","Zwiadowcy","Jednostki terenowe","Oficerowie imperialni","Piloci imperialni","Droidy","Dowódcy","Gwardia","Pozostałe jednostki"];
   const children=[];let remaining=shown;
   const physical=coll&&!vaultCompact?list.reduce((n,f)=>n+qty(f),0):list.length;
   if(coll){for(const key of imperial?order:[""]){const rows=groups.get(key);if(!rows||remaining<=0)continue;if(key){const h=document.createElement("h3");h.className="armySection";h.textContent=key+" · "+rows.reduce((n,f)=>n+qty(f),0);children.push(h);}for(const f of rows){const count=Math.min(remaining,vaultCompact?1:qty(f));for(let i=0;i<count;i++){const card=cardOf(f);if(qty(f)>1){const badge=document.createElement("span");badge.className="armyCopy";badge.textContent=vaultCompact?"× "+qty(f):(i+1)+" / "+qty(f);card.querySelector(".info").prepend(badge);}children.push(card);}remaining-=count;if(remaining<=0)break;}}$("count").textContent=t("count")+" ("+all.reduce((n,f)=>n+qty(f),0)+")";}
@@ -4722,7 +4737,7 @@ $("marketClose").onclick=()=>$("marketDlg").close();
 for(const id of ["marketDlg","dlg"])$(id).addEventListener("close",()=>{marketSeq++;if(marketAbort)marketAbort.abort();});
 /* Studio kolekcjonera: dane pochodne, bez migracji bazy */
 const vxNames=["Zwykła","Niezwykła","Rzadka","Epicka","Legendarna","Mityczna"],vxColors=["#94a3b8","#22c55e","#38bdf8","#a78bfa","#eab308","#e879f9"];
-let vxTab=0,vxSeriesCache=null,vxSeriesSource=null;
+let vxTab=10,vxSeriesCache=null,vxSeriesSource=null;
 function vxSeries(){if(vxSeriesSource===catalog&&vxSeriesCache)return vxSeriesCache;const m=new Map();for(const f of catalog||[])for(const id of f.direct||[]){if(!m.has(id))m.set(id,new Set());m.get(id).add(f.number);}vxSeriesSource=catalog;return vxSeriesCache=m;}
 function vxRarity(num){const f=catalogFigByNum.get(num);if(!f||!f.direct.size)return null;const sizes=[...f.direct].map(id=>vxSeries().get(id)?.size||Infinity);const n=Math.min(...sizes);if(!Number.isFinite(n))return null;const i=n<=5?5:n<=15?4:n<=40?3:n<=100?2:n<=300?1:0;return {i,name:vxNames[i],color:vxColors[i]};}
 function vxEl(tag,txt,cls){const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;}
@@ -4743,14 +4758,19 @@ function vxExtra(body,p,own){
  if(vxTab===8){body.append(vxEl("h3","Porównywarka figurek"),vxEl("p","Wybierz dwa modele z kolekcji i porównaj dane katalogowe."));const picks=[],out=vxEl("div",undefined,"vx-grid");for(let i=0;i<2;i++){const sel=vxEl("select",undefined,"field");sel.setAttribute("aria-label","Figurka "+(i+1));own.forEach((f,j)=>{const o=vxEl("option",f.name+" · "+f.number);o.value=String(j);sel.append(o);});sel.value=String(Math.min(i,own.length-1));picks.push(sel);body.append(sel);sel.onchange=paint;}function paint(){out.replaceChildren();for(const sel of picks){const f=own[Number(sel.value)];if(!f)continue;const d=vxFig(out,f);d.append(vxEl("p","Numer: "+(f.number||"—")),vxEl("p","Egzemplarze: "+physicalQty(f)),vxEl("p","Elementy: "+(f.parts??"—")),vxEl("p","Kategoria: "+(vxRarity(f.number)?.name||"Brak danych")));d.append(button("Sprawdź cenę rynkową",()=>marketOpen(f)));}}if(!own.length)body.append(vxEl("p","Najpierw dodaj figurki."));body.append(out);paint();}
  if(vxTab===9){body.append(vxEl("h3","Eksport kolekcji"),vxEl("p","Zapisz listę posiadanych modeli i ilości w pliku CSV. Nie zawiera zdjęć, danych logowania ani informacji o osobach."));body.append(button("Pobierz CSV",()=>{const url=URL.createObjectURL(new Blob([vxCsv(own)],{type:"text/csv;charset=utf-8"}));const a=vxEl("a");a.href=url;a.download="minifig-vault-kolekcja.csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}));}
 }
-function vxRender(){const p=vxPrefs(),own=ownedFigs(),body=$("vxBody");body.replaceChildren();const tabs=["Gablotka","Rzadkość","Album","Pokazowe","Statystyki","Drzewko","Historia","Cele","Porównanie","Eksport"];$("vxTabs").replaceChildren(...tabs.map((name,i)=>{const b=vxEl("button",name,"btn"+(i===vxTab?"":" ghost"));b.type="button";b.onclick=()=>{vxTab=i;vxRender();};return b;}));const grid=vxEl("div",undefined,"vx-grid");
-if(vxTab===0){body.append(vxEl("p","Gablotka 3D – wybierz tło i figurki pokazowe. Ustawienia są lokalne."));const sel=vxEl("select",undefined,"field");for(const [v,n] of [["dark","Grafit"],["gold","Złoto"],["ice","Lód"]]){const o=vxEl("option",n);o.value=v;sel.append(o);}sel.value=p.theme||"dark";sel.onchange=()=>{p.theme=sel.value;vxSave(p);vxRender();};body.append(sel);const shelf=vxEl("div",undefined,"vx-shelf vx-grid");shelf.dataset.theme=sel.value;const chosen=own.filter(f=>(p.show||[]).includes(f.id));(chosen.length?chosen:own.slice(0,12)).forEach(f=>vxFig(shelf,f));if(!shelf.children.length)shelf.append(vxEl("p","Dodaj pierwszą figurkę."));body.append(shelf);}
+function vxCenter(body,p,own){const g=vxEl("div",undefined,"vx-grid");const copies=own.reduce((n,f)=>n+physicalQty(f),0),album=vxAlbum();vxTile(g,"Egzemplarze",copies);vxTile(g,"Modele",own.length);vxTile(g,"Ukończone serie",album.filter(a=>a.n===a.total).length);vxTile(g,"Lista życzeń",figs.filter(f=>f.own===false).length);body.append(vxEl("h3","Centrum kolekcjonera"),g);
+ const jump=(parent,label,tab)=>{const b=vxEl("button",label,"btn ghost");b.type="button";b.onclick=()=>{vxTab=tab;vxRender();};parent.append(b);};
+ const near=vxEl("div",undefined,"vx-list");for(const a of album.filter(a=>a.n<a.total).slice(0,5)){const d=vxTile(near,a.name,a.n+"/"+a.total);vxBar(d,a.n,a.total);}body.append(vxEl("h3","Serie najbliżej ukończenia"),near);jump(body,"Otwórz album",2);
+ const top=vxEl("div",undefined,"vx-grid");for(const f of [...own].sort((a,b)=>physicalQty(b)-physicalQty(a)).slice(0,6)){const d=vxFig(top,f);d.append(vxEl("strong",physicalQty(f)+" szt."));}body.append(vxEl("h3","Największe oddziały i grupy"),top);
+ const goals=vxEl("div",undefined,"vx-list");for(const a of (Array.isArray(p.goals)?p.goals:[])){if(!Number.isFinite(a.target)||a.target<=0)continue;const n=vxGoalValue(a.kind,own),d=vxTile(goals,({copies:"Egzemplarze",models:"Modele",fav:"Ulubione"})[a.kind]||"Cel",n+"/"+a.target);vxBar(d,n,a.target);}body.append(vxEl("h3","Twoje cele"),goals);jump(body,"Zarządzaj celami",7);}
+function vxRender(){const p=vxPrefs(),own=ownedFigs(),body=$("vxBody");body.replaceChildren();const tabs=["Gablotka","Rzadkość","Album","Pokazowe","Statystyki","Drzewko","Historia","Cele","Porównanie","Eksport","Centrum"];$("vxTabs").replaceChildren(...tabs.map((name,i)=>{const b=vxEl("button",name,"btn"+(i===vxTab?"":" ghost"));b.type="button";b.onclick=()=>{vxTab=i;vxRender();};return b;}));const grid=vxEl("div",undefined,"vx-grid");
+if(vxTab===0){body.append(vxEl("p","Gablotka 3D – wybierz tło i figurki pokazowe. Ustawienia są lokalne."));const sel=vxEl("select",undefined,"field");for(const [v,n] of [["dark","Grafit"],["gold","Złoto"],["ice","Lód"],["space","Kosmos"],["forest","Szmaragd"],["royal","Królewska"]]){const o=vxEl("option",n);o.value=v;sel.append(o);}sel.value=p.theme||"dark";sel.onchange=()=>{p.theme=sel.value;vxSave(p);vxRender();};body.append(sel);const shelf=vxEl("div",undefined,"vx-shelf vx-grid");shelf.dataset.theme=sel.value;const chosen=own.filter(f=>(p.show||[]).includes(f.id));(chosen.length?chosen:own.slice(0,12)).forEach(f=>vxFig(shelf,f));if(!shelf.children.length)shelf.append(vxEl("p","Dodaj pierwszą figurkę."));body.append(shelf);}
 if(vxTab===1){body.append(vxEl("p","Umowna rzadkość katalogowa według liczby różnych figurek w najmniejszej przypisanej serii. Nie jest to rzadkość rynkowa ani wycena."));for(let i=0;i<6;i++){const d=vxTile(grid,vxNames[i],own.filter(f=>vxRarity(f.number)?.i===i).length);d.style.borderColor=vxColors[i];}vxTile(grid,"Brak danych",own.filter(f=>!vxRarity(f.number)).length);body.append(grid);}
 if(vxTab===2){body.append(vxEl("p","Postęp serii obecnych w kolekcji. Liczone są unikatowe numery katalogowe."));const list=vxEl("div",undefined,"vx-list");for(const a of vxAlbum()){const d=vxTile(list,a.name,a.n+"/"+a.total+(a.n===a.total?" 🏆":""));vxBar(d,a.n,a.total);if(a.n===a.total)d.style.borderColor="#eab308";else{const b=vxEl("button","Brakujące figurki ("+(a.total-a.n)+")","btn ghost");b.type="button";b.onclick=()=>{const old=d.querySelector(".vx-missing");if(old){old.remove();return;}const have=ownedNums(),nums=vxSeries().get(a.id)||new Set(),missing=[...nums].filter(n=>!have.has(n)),g=vxEl("div",undefined,"vx-grid vx-missing");let offset=0;const more=vxEl("button","Pokaż więcej","btn ghost");more.type="button";const add=()=>{more.remove();for(const n of missing.slice(offset,offset+24)){const f=catalogFigByNum.get(n);if(!f)continue;const tile=vxFig(g,f),go=vxEl("button","Sprawdź cenę","btn ghost");go.type="button";go.onclick=()=>marketOpen(f);tile.append(go);}offset+=24;if(offset<missing.length)g.append(more);};more.onclick=add;d.append(g);add();};d.append(b);}}if(!list.children.length)list.append(vxEl("p","Brak rozpoczętych serii."));body.append(list);}
 if(vxTab===3){body.append(vxEl("p","Wybierz maksymalnie pięć figurek do profilu i gabloty."));const selected=new Set(p.show||[]);const search=vxEl("input",undefined,"field");search.placeholder="Szukaj figurki";const list=vxEl("div",undefined,"vx-grid");const paint=()=>{list.replaceChildren();const q=search.value.toLowerCase();for(const f of own.filter(f=>f.name.toLowerCase().includes(q)||String(f.number).toLowerCase().includes(q)).slice(0,100)){const d=vxFig(list,f),b=vxEl("button",selected.has(f.id)?"✓ Wybrana":"Wybierz","btn ghost");b.type="button";b.onclick=()=>{if(selected.has(f.id))selected.delete(f.id);else if(selected.size<5)selected.add(f.id);else return toast("Maksymalnie 5 figurek");p.show=[...selected];vxSave(p);paint();};d.append(b);}};search.oninput=paint;body.append(search,list);paint();}
 if(vxTab===4){vxTile(grid,"Wszystkie egzemplarze",totalMinifigs());vxTile(grid,"Różne pozycje",own.length);vxTile(grid,"Duplikaty",totalMinifigs()-own.length);vxTile(grid,"Ukończone serie",vxAlbum().filter(a=>a.n===a.total).length);vxTile(grid,"Wydatki zapisane",money(own.reduce((a,f)=>a+(f.price||0),0)));vxTile(grid,"Największa liczba kopii",maxQty());body.append(grid);const months=new Map();for(const f of own){if(!f.added)continue;const d=new Date(f.added);if(!Number.isFinite(+d))continue;const k=d.toISOString().slice(0,7);months.set(k,(months.get(k)||0)+1);}const list=vxEl("div",undefined,"vx-list");const max=Math.max(1,...months.values());for(const [k,n] of [...months].sort().slice(-24)){const d=vxTile(list,k,n);vxBar(d,n,max);}body.append(vxEl("h3","Dodane pozycje według miesiąca"),list);}
 if(vxTab===5){const branches=[["Kolekcjoner",totalMinifigs(),[10,50,100,250,500]],["Odkrywca serii",seriesCount(),[1,3,5,10,20]],["Koneser",favCount(),[1,5,10,20,50]]];for(const [name,n,levels] of branches){const d=vxEl("div",undefined,"vx-tile");d.append(vxEl("h3",name));for(const [i,target] of levels.entries()){d.append(vxEl("p",(n>=target?"🏅":"🔒")+" "+name+" "+(i+1)+" · "+Math.min(n,target)+"/"+target));vxBar(d,n,target);}grid.append(d);}body.append(grid);}
-if(vxTab>=7)vxExtra(body,p,own);
+if(vxTab>=7&&vxTab<=9)vxExtra(body,p,own);if(vxTab===10)vxCenter(body,p,own);
 if(vxTab===6){body.append(vxEl("p","Historia według zapisanej daty dodania. Nie obejmuje usuniętych pozycji."));const list=vxEl("div",undefined,"vx-list");for(const f of [...own].sort((a,b)=>b.added-a.added).slice(0,200)){const date=f.added?new Date(f.added):null;vxTile(list,date&&Number.isFinite(+date)?date.toLocaleDateString("pl-PL"):"Brak daty",f.name);}body.append(list);}
 }
 $("vaultPlus").onclick=()=>{if(!user)return;vxRender();$("vaultDlg").showModal();};$("vxClose").onclick=()=>$("vaultDlg").close();$("tabColl").parentElement.style.flexWrap="wrap";
