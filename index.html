@@ -444,7 +444,7 @@ dialog[open]{animation:mv-dialog-in .22s cubic-bezier(.2,.8,.2,1) both}
 #gcv{border-color:#263244;box-shadow:0 0 0 2px #94a3b8,0 6px 0 #111827,0 14px 32px rgba(0,0,0,.32)}
 .wbtn{border-radius:10px}.wbtn.on{box-shadow:0 3px 0 #1d1d1b,0 0 10px rgba(250,204,21,.5)}
 .gm-hint{box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
-/* 14.59 */
+/* 14.60 */
 .splash-art .figwrap ellipse[ry='2.3']{transform-box:fill-box;transform-origin:center;animation:blink1424 5s infinite}
 @keyframes blink1424{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
 .splash .bg-brick:hover{filter:brightness(1.15) drop-shadow(0 0 7px #fff)}
@@ -454,7 +454,7 @@ body.no-anim .splash-art .figwrap ellipse[ry='2.3']{animation:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-/* v14.59: visual polish only; existing button geometry retained */
+/* v14.60: visual polish only; existing button geometry retained */
 button{background-image:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 48%,rgba(0,0,0,.09));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 5px rgba(0,0,0,.12);transition:filter .16s ease,box-shadow .16s ease}
 button:hover:not(:disabled){filter:brightness(1.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 9px rgba(0,0,0,.2)}
 button:active:not(:disabled){filter:brightness(.92);box-shadow:inset 0 2px 5px rgba(0,0,0,.22)}
@@ -472,7 +472,7 @@ button:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
 .marketHero{display:flex;align-items:center;gap:16px}.marketPhoto{flex:0 0 86px;height:110px;display:grid;place-items:center;background:#8794ab18;border:1px solid #8794ab44;border-radius:12px}.marketPhoto img{width:100%;height:100%;object-fit:contain}.marketPhoto [hidden]{display:none!important}.marketHeading{min-width:0;flex:1}.marketHeading h2{overflow-wrap:anywhere;margin:0 0 5px}.marketHeading small{opacity:.7}.marketHeading p{font-size:1.15rem;font-weight:700;margin:8px 0 0}
 #marketDebug:not(:empty){padding:14px;border:1px solid #8794ab44;border-radius:12px;background:#8794ab0d;font-size:.86rem}#marketDebug p{margin:6px 0 12px}#marketDebug svg{display:block;margin:10px 0}.marketTrend{font-weight:700}.marketTrend[data-direction=up]{color:#16803c}.marketTrend[data-direction=down]{color:#dc2626}#marketDebug a{font-size:.8rem}#marketDlg .dlg{gap:16px}
 @media(prefers-reduced-motion:reduce){#marketDlg[open],#vaultDlg[open],#dlg[open]{animation:none}}body.no-anim #marketDlg[open],body.no-anim #vaultDlg[open],body.no-anim #dlg[open]{animation:none}
-</style></head>
+</style><style>.armySection{grid-column:1/-1;margin:14px 0 2px;padding:10px 14px;border:1px solid #8794ab55;border-radius:10px;background:linear-gradient(110deg,#8794ab28,#8794ab08);font-size:1.05rem}.armyCopy{display:block;font-size:.75rem;opacity:.7;margin-bottom:4px}</style></head>
 <body>
 <div id="boot" class="boot" aria-hidden="true">
   <div class="boot-center">
@@ -498,7 +498,7 @@ button:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
   <div class="bg-brick" style="--x:60%;--y:3%;--w:48px;--r:-8deg;--c:#0055bf"></div>
 </div>
 <div id="splash" class="splash" aria-hidden="true">
-<div class="splash-version">v14.59</div>
+<div class="splash-version">v14.60</div>
 <div class="bg-bricks" aria-hidden="true">
   <div class="bg-brick" style="--x:4%;--y:9%;--w:84px;--r:-14deg;--c:#d01012"></div>
   <div class="bg-brick" style="--x:20%;--y:5%;--w:60px;--r:8deg;--c:#0055bf"></div>
@@ -661,7 +661,7 @@ button:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
 </main>
 
 <footer data-i18n="footer">Moja kolekcja LEGO · Dane zapisują się w tej przeglądarce</footer>
-<div class="ver">wersja 14.59 · test cen rynkowych</div>
+<div class="ver">wersja 14.60 · test cen rynkowych</div>
 
 <dialog id="dlg">
   <form id="form" class="dlg" method="dialog">
@@ -1374,10 +1374,20 @@ function render() {
       onOpen: () => marketOpen(it)
     });
   };
-  $("grid").replaceChildren(...list.slice(0, shown).map(cardOf));
+  const imperial=coll&&Number(node)===9001;
+  const groups=new Map();
+  const qty=f=>Math.max(1,Math.floor(Number(f.qty)||1));
+  const category=f=>{const n=f.name.toLowerCase();if(/vader|palpatine|emperor|thrawn|tarkin|grand moff|inquisitor|inquisitorius/.test(n))return "Dowódcy";if(/pilot|tie fighter driver/.test(n))return "Piloci imperialni";if(/officer|lieutenant|captain|commander|general|admiral|moff/.test(n))return "Oficerowie imperialni";if(/droid|robot/.test(n))return "Droidy";if(/trooper|stormtrooper|snowtrooper|scout trooper|sandtrooper/.test(n))return "Szturmowcy";if(/guard|sentinel/.test(n))return "Gwardia";return "Pozostałe jednostki";};
+  if(coll){for(const f of list){const key=imperial?category(f):"";if(!groups.has(key))groups.set(key,[]);groups.get(key).push(f);}}
+  const order=["Szturmowcy","Oficerowie imperialni","Piloci imperialni","Droidy","Dowódcy","Gwardia","Pozostałe jednostki"];
+  const children=[];let remaining=shown;
+  const physical=coll?list.reduce((n,f)=>n+qty(f),0):list.length;
+  if(coll){for(const key of imperial?order:[""]){const rows=groups.get(key);if(!rows||remaining<=0)continue;if(key){const h=document.createElement("h3");h.className="armySection";h.textContent=key+" · "+rows.reduce((n,f)=>n+qty(f),0);children.push(h);}for(const f of rows){const count=Math.min(remaining,qty(f));for(let i=0;i<count;i++){const card=cardOf(f);if(qty(f)>1){const badge=document.createElement("span");badge.className="armyCopy";badge.textContent=(i+1)+" / "+qty(f);card.querySelector(".info").prepend(badge);}children.push(card);}remaining-=count;if(remaining<=0)break;}}$("count").textContent=t("count")+" ("+all.reduce((n,f)=>n+qty(f),0)+")";}
+  else children.push(...list.slice(0,shown).map(cardOf));
+  $("grid").replaceChildren(...children);
   [...$("grid").children].slice(0, 30).forEach((c, i) => c.style.setProperty("--i", i));
   $("grid").hidden = list.length === 0;
-  $("more").hidden = list.length <= shown;
+  $("more").hidden = physical <= shown;
 
   const empty = tiles.length === 0 && list.length === 0;
   $("empty").hidden = !empty;
