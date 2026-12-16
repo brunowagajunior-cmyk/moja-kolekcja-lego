@@ -847,7 +847,7 @@ body.bg-winter,body.bg-spring,body.bg-summer,body.bg-autumn{background:var(--pap
 <dialog id="gameDlg">
   <div class="dlg">
     <h2>Klocki z nieba</h2>
-    <div id="diffRow" class="wsel" hidden></div><div id="wsel" class="wsel"></div>
+    <div id="diffRow" class="wsel" hidden></div><div id="wsel" class="wsel"></div><div id="bossTests" class="wsel" hidden></div>
     <div id="gmHearts" class="gm-hearts" aria-label="Życia"></div>
     <details id="gmHint" class="gm-hint"><summary>💡 Wskazówka</summary><p id="gmHintTxt"></p></details>
     <canvas id="gcv" width="320" height="440" aria-label="Minigra"></canvas>
@@ -4637,7 +4637,7 @@ $("pf-save").addEventListener("click", async () => {
     }));
   }
   function renderBossTests(){
-    const row=$("bossTests");row.hidden=!testEnabled();row.replaceChildren();if(!testEnabled())return;
+    const row=$("bossTests");if(!row)return;row.hidden=!testEnabled();row.replaceChildren();if(!testEnabled())return;
     WORLDS.slice(0,LAST_BOSS+1).forEach((wd,i)=>{const b=document.createElement("button");b.type="button";b.className="wbtn";b.textContent="🧪 "+(wd.boss?wd.boss.name:wd.name);b.onclick=()=>{ambStop();musicStop();testRun=true;selWorld=i;renderWsel();reset();st.nextBoss=0;st.started=true;};row.append(b);});
   }
   $("gmCodeApply").onclick=()=>{const ok=$("gmCode").value.trim()==="bruno64000";if(ok)bossTestsEnabled=true;$("gmCodeStatus").textContent=ok?"Odblokowano testy bossów.":"Nieprawidłowy kod."; $("gmCode").value="";renderBossTests();};
