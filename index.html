@@ -572,7 +572,7 @@ body.bg-winter,body.bg-spring,body.bg-summer,body.bg-autumn{background:var(--pap
 @keyframes gmHard{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 @keyframes gmFloat{to{background-position:0 -173px,0 -211px,0 -157px}}
 @media(prefers-reduced-motion:reduce){#gameDlg>.dlg::before,#gameDlg>.dlg::after{animation:none}}
-</style></head>
+</style><style>.diff.chain-lock{filter:grayscale(.7);opacity:.7;cursor:not-allowed;overflow:hidden;padding-bottom:24px}.diff.chain-lock::after{content:"🔗🔗🔒🔗🔗";position:absolute;left:0;right:0;bottom:1px;font-size:15px;letter-spacing:-4px;transform:rotate(-7deg);text-shadow:0 2px 2px #111}.diff.chain-lock:hover{transform:none}#bossTests{padding:8px;border:1px dashed var(--line);border-radius:8px}#bossTests[hidden]{display:none}</style></head>
 <body>
 <div id="boot" class="boot" aria-hidden="true">
   <div class="boot-center">
@@ -694,7 +694,7 @@ body.bg-winter,body.bg-spring,body.bg-summer,body.bg-autumn{background:var(--pap
   </svg>
   <div class="logo logo3d">MINIFIG <span>VAULT</span></div>
   <button id="startBtn" class="brick-btn" type="button"><span class="studs"><i></i><i></i><i></i><i></i></span><span class="t3d" data-i18n="startBtn">Zaczynamy!</span></button>
-  <button id="splashGame" class="btn ghost" type="button" style="margin-top:14px">🎮 Klocki z nieba</button>
+  
 </div>
 <header class="header">
   <div class="logo">MINIFIG <span>VAULT</span></div>
@@ -893,7 +893,7 @@ body.bg-winter,body.bg-spring,body.bg-summer,body.bg-autumn{background:var(--pap
 </dialog>
 <dialog id="setDlg">
   <form method="dialog" class="dlg">
-    <h2 data-i18n="settings">Ustawienia</h2>
+    <h2 data-i18n="settings">Ustawienia</h2><details><summary>🔑 Kody</summary><label>Wpisz kod<input id="gmCode" class="field" autocomplete="off"></label><button id="gmCodeApply" class="btn" type="button">Aktywuj</button> <button id="gmCodeOff" class="btn ghost" type="button">Wyłącz testy</button><p id="gmCodeStatus" role="status"></p></details>
     <div class="view-pick"><p class="subtitle" style="margin:0 0 6px">Ekran minigry</p><div class="view-btns"><button class="btn ghost" data-view="auto" type="button">Auto</button><button class="btn ghost" data-view="phone" type="button">📱 Telefon</button><button class="btn ghost" data-view="desktop" type="button">💻 Komputer</button></div></div>
     <label class="chk"><input type="checkbox" id="s-sound" /> <span data-i18n="sound">Dźwięk</span></label>
     <label><span data-i18n="volume">Głośność</span>
@@ -2658,7 +2658,14 @@ $("pf-save").addEventListener("click", async () => {
   const WEAPONS = ["sword", "blaster", "axe", "shield"];
   const WCOL = { sword: ["#bae6fd", "#0284c7"], blaster: ["#e5e7eb", "#6b7280"], axe: ["#d6d3d1", "#78350f"], shield: ["#fecaca", "#dc2626"] };
   const bestKey = () => "klocki-game-best:" + (user ? user.id : "guest");
-  const worldKey = () => "klocki-world:" + (user ? user.id : "guest");
+  const progressOwner = () => user ? user.id : "guest";
+  const completeKey = k => "klocki-complete:"+progressOwner()+":"+k;
+  const allowedDiff = k => k==="easy" || (k==="med" && localStorage.getItem(completeKey("easy"))==="1") || (k==="hard" && localStorage.getItem(completeKey("easy"))==="1" && localStorage.getItem(completeKey("med"))==="1");
+  const worldKey = () => "klocki-world:" + progressOwner()+":"+diffNow();
+  let testRun = false;
+  function completeDifficulty(){if(!testRun){localStorage.setItem(completeKey(diffNow()),"1");renderDiff();}}
+  function normalizeDiff(){if(!allowedDiff(diffNow()))localStorage.setItem("klocki-diff","easy");}
+  const testEnabled=()=>sessionStorage.getItem("mv-boss-tests")==="1";
   const best = () => +localStorage.getItem(bestKey()) || 0;
   const unlocked = () => Math.min(LAST_BOSS, +localStorage.getItem(worldKey()) || 0);
   const reset = () => {
@@ -3738,7 +3745,8 @@ $("pf-save").addEventListener("click", async () => {
     if (w < LAST_BOSS) {
       startKeySeq(w);
     } else {
-      localStorage.setItem(worldKey(), String(w));
+      if(!testRun)localStorage.setItem(worldKey(), String(w));
+      completeDifficulty();
       say("👑 Ukończyłeś wszystkie krainy!", 4000);
       endGame();
     }
@@ -3818,7 +3826,7 @@ $("pf-save").addEventListener("click", async () => {
     say("🏆 Pokonany! Klucz do następnej krainy...", 2600);
   }
   function finishKeySeq(w) {
-    localStorage.setItem(worldKey(), String(Math.max(unlocked(), w + 1)));
+    if(!testRun)localStorage.setItem(worldKey(), String(Math.max(unlocked(), w + 1)));
     st.world = w + 1; st.score = 0; st.nextBoss = nb(); st.speed = 1.6;
     st.items = []; st.fire = []; st.shots = []; st.keySeq = null;
     ambStart();
@@ -4242,9 +4250,10 @@ $("pf-save").addEventListener("click", async () => {
       st.cup.t += dt;
       if (!st.cup.got && st.cup.t > 1800 && st.cup.y >= st.cup.landY - 1 && Math.abs(st.x - st.cup.x) < 34) {
         st.cup.got = true; st.winT = 3500;
+        completeDifficulty();
         victoryStop(); playSfx("royal"); say("🏆 PUCHAR ZDOBYTY!", 3500);
         setFlag("worlds");
-        localStorage.setItem(worldKey(), String(LAST_BOSS));
+        if(!testRun)localStorage.setItem(worldKey(), String(LAST_BOSS));
         checkAchievements();
       }
       if (st.cup.got) {
@@ -4600,16 +4609,19 @@ $("pf-save").addEventListener("click", async () => {
     const story = selWorld <= LAST_BOSS;
     row.hidden = !story;
     if (!story) { row.replaceChildren(); return; }
-    const cur = localStorage.getItem("klocki-diff") || "easy";
+    normalizeDiff();
+    const cur = diffNow();
     $("gameDlg").dataset.difficulty = cur;
     row.replaceChildren(...[["easy", "Łatwy"], ["med", "Średni"], ["hard", "Trudny"]].map(([k, l]) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "diff " + (k === "easy" ? "diff-easy" : k === "med" ? "diff-med" : "diff-hard") + (cur === k ? " on" : ""); b.textContent = l;
-      b.addEventListener("click", () => { localStorage.setItem("klocki-diff", k); renderDiff(); reset(); });
+      b.disabled = !allowedDiff(k); if(b.disabled){b.classList.add("chain-lock");b.title=k==="med"?"Ukończ łatwy":"Ukończ średni";b.setAttribute("aria-label",l+" — "+b.title);}
+      b.addEventListener("click", () => { if(!allowedDiff(k))return; ambStop();musicStop();testRun=false;localStorage.setItem("klocki-diff", k); selWorld=0; renderWsel(); reset(); });
       return b;
     }));
   }
   function renderWsel() {
+    renderBossTests();
     renderHint();
     renderDiff();
     const max = unlocked();
@@ -4623,7 +4635,14 @@ $("pf-save").addEventListener("click", async () => {
       return b;
     }));
   }
+  function renderBossTests(){
+    const row=$("bossTests");row.hidden=!testEnabled();row.replaceChildren();if(!testEnabled())return;
+    WORLDS.slice(0,LAST_BOSS+1).forEach((wd,i)=>{const b=document.createElement("button");b.type="button";b.className="wbtn";b.textContent="🧪 "+(wd.boss?wd.boss.name:wd.name);b.onclick=()=>{ambStop();musicStop();testRun=true;selWorld=i;renderWsel();reset();st.nextBoss=0;st.started=true;};row.append(b);});
+  }
+  $("gmCodeApply").onclick=()=>{const ok=$("gmCode").value.trim()==="bruno64000";if(ok)sessionStorage.setItem("mv-boss-tests","1");$("gmCodeStatus").textContent=ok?"Odblokowano testy bossów.":"Nieprawidłowy kod."; $("gmCode").value="";renderBossTests();};
+  $("gmCodeOff").onclick=()=>{sessionStorage.removeItem("mv-boss-tests");$("gmCodeStatus").textContent="Testy wyłączone.";renderBossTests();};
   function open() {
+    normalizeDiff();testRun=false;
     if (selWorld > unlocked()) selWorld = 0;
     renderWsel();
     reset();
@@ -4704,7 +4723,7 @@ $("tutBack").addEventListener("click",()=>{if(tutI>0)showTut(tutI-1);});
 $("tutSkip").addEventListener("click", () => closeTut(true));
 $("tutBtn").addEventListener("click", () => showTut(0));
 
-$("splashGame").addEventListener("click", () => $("gameBtn").click());
+
 /* tryb ekranu minigry: auto / telefon / komputer */
 function applyView(v) {
   const h = document.documentElement;
