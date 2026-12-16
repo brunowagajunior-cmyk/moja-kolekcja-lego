@@ -2665,7 +2665,8 @@ $("pf-save").addEventListener("click", async () => {
   let testRun = false;
   function completeDifficulty(){if(!testRun){localStorage.setItem(completeKey(diffNow()),"1");renderDiff();}}
   function normalizeDiff(){if(!allowedDiff(diffNow()))localStorage.setItem("klocki-diff","easy");}
-  const testEnabled=()=>sessionStorage.getItem("mv-boss-tests")==="1";
+  let bossTestsEnabled=false;
+  const testEnabled=()=>bossTestsEnabled;
   const best = () => +localStorage.getItem(bestKey()) || 0;
   const unlocked = () => Math.min(LAST_BOSS, +localStorage.getItem(worldKey()) || 0);
   const reset = () => {
@@ -4639,8 +4640,8 @@ $("pf-save").addEventListener("click", async () => {
     const row=$("bossTests");row.hidden=!testEnabled();row.replaceChildren();if(!testEnabled())return;
     WORLDS.slice(0,LAST_BOSS+1).forEach((wd,i)=>{const b=document.createElement("button");b.type="button";b.className="wbtn";b.textContent="🧪 "+(wd.boss?wd.boss.name:wd.name);b.onclick=()=>{ambStop();musicStop();testRun=true;selWorld=i;renderWsel();reset();st.nextBoss=0;st.started=true;};row.append(b);});
   }
-  $("gmCodeApply").onclick=()=>{const ok=$("gmCode").value.trim()==="bruno64000";if(ok)sessionStorage.setItem("mv-boss-tests","1");$("gmCodeStatus").textContent=ok?"Odblokowano testy bossów.":"Nieprawidłowy kod."; $("gmCode").value="";renderBossTests();};
-  $("gmCodeOff").onclick=()=>{sessionStorage.removeItem("mv-boss-tests");$("gmCodeStatus").textContent="Testy wyłączone.";renderBossTests();};
+  $("gmCodeApply").onclick=()=>{const ok=$("gmCode").value.trim()==="bruno64000";if(ok)bossTestsEnabled=true;$("gmCodeStatus").textContent=ok?"Odblokowano testy bossów.":"Nieprawidłowy kod."; $("gmCode").value="";renderBossTests();};
+  $("gmCodeOff").onclick=()=>{bossTestsEnabled=false;$("gmCodeStatus").textContent="Testy wyłączone.";renderBossTests();};
   function open() {
     normalizeDiff();testRun=false;
     if (selWorld > unlocked()) selWorld = 0;
