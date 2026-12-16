@@ -554,7 +554,7 @@ body.bg-winter,body.bg-spring,body.bg-summer,body.bg-autumn{background:var(--pap
 #vaultDlg .vx-tile img{display:block;width:100%;max-width:100%;height:120px;max-height:120px;object-fit:contain;object-position:center}
 #vaultDlg .vx-grid{grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr))}
 #vaultDlg .vx-grid>*{min-width:0}
-</style></head>
+</style><style>#gameDlg{isolation:isolate;--gm-accent:#4ade80}#gameDlg>.dlg{position:relative;z-index:1}#gameDlg[data-difficulty=med]{--gm-accent:#f59e0b}#gameDlg[data-difficulty=hard]{--gm-accent:#ef4444}#gameDlg::before,#gameDlg::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0}#gameDlg::before{background:linear-gradient(180deg,#34d39966,#34d39911);animation:gmEasy .9s ease both}#gameDlg[data-difficulty=med]::before{background:linear-gradient(180deg,#f59e0b66,#f59e0b11);animation-name:gmMed}#gameDlg[data-difficulty=hard]::before{background:linear-gradient(180deg,#ef444477,#ef444411);animation-name:gmHard}#gameDlg::after{opacity:0;transition:opacity .7s}#gameDlg[data-difficulty=hard]::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22210%22%3E%3Cg%20stroke%3D%22%23d7a4a4%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Crect%20x%3D%2255%22%20y%3D%2212%22%20width%3D%2250%22%20height%3D%2252%22%20rx%3D%2216%22%20fill%3D%22%23d7a4a4%22%2F%3E%3Cpath%20d%3D%22M80%2065V140M58%2082H102M55%2096H105M60%20110H100M58%2082L36%20122M102%2082L124%20122M65%20140H95M68%20140L59%20190M92%20140L101%20190%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23ff2222%22%3E%3Ccircle%20cx%3D%2269%22%20cy%3D%2235%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2291%22%20cy%3D%2235%22%20r%3D%226%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");opacity:.24;animation:gmFloat 6s ease-in-out infinite alternate}#gameDlg #gcv{border-color:var(--gm-accent);transition:border-color .7s}#diffRow{padding:10px 0;gap:12px}@keyframes gmEasy{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}@keyframes gmMed{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}@keyframes gmHard{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}@keyframes gmFloat{to{background-position:10px -15px}}@media(prefers-reduced-motion:reduce){#gameDlg::before,#gameDlg::after{animation:none}}</style></head>
 <body>
 <div id="boot" class="boot" aria-hidden="true">
   <div class="boot-center">
@@ -829,9 +829,7 @@ body.bg-winter,body.bg-spring,body.bg-summer,body.bg-autumn{background:var(--pap
 <dialog id="gameDlg">
   <div class="dlg">
     <h2>Klocki z nieba</h2>
-    <div id="wsel" class="wsel"></div>
-    <div id="diffRow" class="wsel" hidden></div>
-    <div id="testRow" class="wsel"></div>
+    <div id="diffRow" class="wsel" hidden></div><div id="wsel" class="wsel"></div>
     <div id="gmHearts" class="gm-hearts" aria-label="Życia"></div>
     <details id="gmHint" class="gm-hint"><summary>💡 Wskazówka</summary><p id="gmHintTxt"></p></details>
     <canvas id="gcv" width="320" height="440" aria-label="Minigra"></canvas>
@@ -840,7 +838,7 @@ body.bg-winter,body.bg-spring,body.bg-summer,body.bg-autumn{background:var(--pap
     <div class="actions">
       <button id="gm-restart" class="btn" type="button">Zagraj od nowa</button>
       <button id="gmFull" class="btn ghost" type="button">⛶ Pełny ekran</button>
-      <button id="gm-test" class="btn ghost" type="button">🧪 Test: boss krainy 5</button>
+      
       <button id="gm-close" class="btn ghost" type="button">Zamknij</button>
     </div>
   </div>
@@ -4585,8 +4583,7 @@ $("pf-save").addEventListener("click", async () => {
     row.hidden = !story;
     if (!story) { row.replaceChildren(); return; }
     const cur = localStorage.getItem("klocki-diff") || "easy";
-    const p4 = document.getElementById("testPh4");
-    if (p4) p4.hidden = cur === "easy";
+    $("gameDlg").dataset.difficulty = cur;
     row.replaceChildren(...[["easy", "Łatwy"], ["med", "Średni"], ["hard", "Trudny"]].map(([k, l]) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "diff " + (k === "easy" ? "diff-easy" : k === "med" ? "diff-med" : "diff-hard") + (cur === k ? " on" : ""); b.textContent = l;
@@ -4632,39 +4629,6 @@ $("pf-save").addEventListener("click", async () => {
   $("gameDlg").addEventListener("close", () => { cancelAnimationFrame(raf); musicStop(); ambStop(); victoryStop(); });
   $("gm-restart").addEventListener("click", start);
   $("gm-close").addEventListener("click", () => $("gameDlg").close());
-  $("gm-test").addEventListener("click", () => {
-    selWorld = LAST_BOSS;
-    renderWsel();
-    reset();
-    st.nextBoss = 0;
-    st.started = true;
-  });
-  $("testRow").replaceChildren(...WORLDS.map((wd, i) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "wbtn";
-    b.textContent = "🧪 " + (wd.boss ? wd.boss.name : wd.name);
-    b.addEventListener("click", () => { selWorld = i; renderWsel(); reset(); st.nextBoss = 0; st.started = true; });
-    return b;
-  }));
-  $("testRow").append(...[1, 2, 3, 4].map((p) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "wbtn";
-    b.textContent = "🧪 Szkielet: faza " + p;
-    if (p === 4) b.id = "testPh4";
-    b.addEventListener("click", () => {
-      selWorld = LAST_BOSS;
-      renderWsel();
-      reset();
-      st.pendingPhase = p;
-      st.nextBoss = 0;
-      st.started = true;
-    });
-    return b;
-  }));
-  $("testRow").append(...[1,2,3].map(n=>{const b=document.createElement("button");b.type="button";b.className="wbtn";b.textContent="🧪 Test minibossa "+n;b.addEventListener("click",()=>{selWorld=LAST_BOSS;renderWsel();reset();st.score=n*30;st.miniNext=n*30;st.started=true;startMini();});return b;}));
-  {const b=document.createElement("button");b.className="wbtn";b.type="button";b.textContent="Test fazy 5";b.addEventListener("click",()=>{selWorld=LAST_BOSS;localStorage.setItem("klocki-diff","hard");renderWsel();reset();st.started=true;startGhost();st.ghost.test=true;});$("testRow").appendChild(b);}
   $("gmFull").addEventListener("click", () => {
     if (document.fullscreenElement) document.exitFullscreen();
     else if ($("gameDlg").requestFullscreen) $("gameDlg").requestFullscreen().catch(() => {});
