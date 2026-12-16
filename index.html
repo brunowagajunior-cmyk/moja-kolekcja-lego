@@ -2649,7 +2649,8 @@ $("pf-save").addEventListener("click", async () => {
     { name: "Ocean Nocą", c: ["#020617", "#0e7490"], a: "#67e8f9" }, { name: "Złoty Świt", c: ["#fef9c3", "#eab308"], a: "#fffbeb" }
   ];
   const STARS_BG = Array.from({ length: 90 }, () => ({ x: Math.random() * 1600, y: Math.random() * 700, r: Math.random() * 1.6 + 0.4, p: Math.random() * 6 }));
-  const diffNow = () => localStorage.getItem("klocki-diff") || "easy";
+  let testDifficulty=null;
+  const diffNow = () => testDifficulty || localStorage.getItem("klocki-diff") || "easy";
   const medium = () => diffNow() === "med" || diffNow() === "hard";
   const hardM = () => diffNow() === "hard";
   const nb = () => (medium() ? 110 : 100);
@@ -2660,15 +2661,15 @@ $("pf-save").addEventListener("click", async () => {
   const bestKey = () => "klocki-game-best:" + (user ? user.id : "guest");
   const progressOwner = () => user ? user.id : "guest";
   const completeKey = k => "klocki-complete:"+progressOwner()+":"+k;
-  const allowedDiff = k => k==="easy" || (k==="med" && localStorage.getItem(completeKey("easy"))==="1") || (k==="hard" && localStorage.getItem(completeKey("easy"))==="1" && localStorage.getItem(completeKey("med"))==="1");
+  const allowedDiff = k => testEnabled() || k==="easy" || (k==="med" && localStorage.getItem(completeKey("easy"))==="1") || (k==="hard" && localStorage.getItem(completeKey("easy"))==="1" && localStorage.getItem(completeKey("med"))==="1");
   const worldKey = () => "klocki-world:" + progressOwner()+":"+diffNow();
   let testRun = false;
-  function completeDifficulty(){if(!testRun){localStorage.setItem(completeKey(diffNow()),"1");renderDiff();}}
+  function completeDifficulty(){if(!testRun&&!testEnabled()){localStorage.setItem(completeKey(diffNow()),"1");renderDiff();}}
   function normalizeDiff(){if(!allowedDiff(diffNow()))localStorage.setItem("klocki-diff","easy");}
   let bossTestsEnabled=false;
   const testEnabled=()=>bossTestsEnabled;
   const best = () => +localStorage.getItem(bestKey()) || 0;
-  const unlocked = () => Math.min(LAST_BOSS, +localStorage.getItem(worldKey()) || 0);
+  const unlocked = () => testEnabled() ? LAST_BOSS : Math.min(LAST_BOSS, +localStorage.getItem(worldKey()) || 0);
   const reset = () => {
     st = { x: W / 2, tx: W / 2, vx: 0, items: [], fire: [], shots: [], parts: [], score: 0, lives: WORLDS[selWorld].lastOne ? 1 : 3, spawn: 520, speed: 1.6,
       over: false, started: false, heartT: 6000, ammoT: 2400, boss: null, nextBoss: WORLDS[selWorld].infinite ? 1e9 : nb(), msg: null, world: selWorld, bgIdx: undefined, bgTr: null, bgShown: 0, bgPending: false, magnetT: 0, hourT: 0, puAt: 40, stunT: 0, claw: null, clawT: 15000,
@@ -4617,7 +4618,7 @@ $("pf-save").addEventListener("click", async () => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "diff " + (k === "easy" ? "diff-easy" : k === "med" ? "diff-med" : "diff-hard") + (cur === k ? " on" : ""); b.textContent = l;
       b.disabled = !allowedDiff(k); if(b.disabled){b.dataset.lockType=k;if(k==="hard"){if(!allowedDiff("med"))b.classList.add("needs-easy");b.classList.add("needs-med");}b.classList.add("chain-lock");b.title=k==="med"?"Ukończ łatwy":"Ukończ średni";b.setAttribute("aria-label",l+" — "+b.title);if(b.classList.contains("needs-easy")){const p=document.createElement("span");p.className="green-padlock";p.setAttribute("aria-hidden","true");b.append(p);}}
-      b.addEventListener("click", () => { if(!allowedDiff(k))return; ambStop();musicStop();testRun=false;localStorage.setItem("klocki-diff", k); selWorld=0; renderWsel(); reset(); });
+      b.addEventListener("click", () => { if(!allowedDiff(k))return; ambStop();musicStop();testRun=false;if(testEnabled())testDifficulty=k;else localStorage.setItem("klocki-diff", k); selWorld=0; renderWsel(); reset(); });
       return b;
     }));
   }
@@ -4638,10 +4639,12 @@ $("pf-save").addEventListener("click", async () => {
   }
   function renderBossTests(){
     const row=$("bossTests");if(!row)return;row.hidden=!testEnabled();row.replaceChildren();if(!testEnabled())return;
-    WORLDS.slice(0,LAST_BOSS+1).forEach((wd,i)=>{const b=document.createElement("button");b.type="button";b.className="wbtn";b.textContent="🧪 "+(wd.boss?wd.boss.name:wd.name);b.onclick=()=>{ambStop();musicStop();testRun=true;selWorld=i;renderWsel();reset();st.nextBoss=0;st.started=true;};row.append(b);});
+    const add=(label,i,phase=0,ghost=false)=>{const b=document.createElement("button");b.type="button";b.className="wbtn";b.textContent="🧪 "+label;b.onclick=()=>{ambStop();musicStop();testRun=true;selWorld=i;renderWsel();reset();st.started=true;st.nextBoss=1e9;if(ghost){startGhost();st.ghost.test=true;}else{st.pendingPhase=phase;startBoss();}};row.append(b);};
+    WORLDS.slice(0,LAST_BOSS+1).forEach((wd,i)=>{add(wd.boss?.name||wd.name,i);if(wd.boss?.special)for(let p=1;p<=4;p++)add("Szkielet – faza "+p,i,p);});
+    add("Duch – finał",LAST_BOSS,0,true);
   }
-  $("gmCodeApply").onclick=()=>{const ok=$("gmCode").value.trim()==="bruno64000";if(ok)bossTestsEnabled=true;$("gmCodeStatus").textContent=ok?"Odblokowano testy bossów.":"Nieprawidłowy kod."; $("gmCode").value="";renderBossTests();};
-  $("gmCodeOff").onclick=()=>{bossTestsEnabled=false;$("gmCodeStatus").textContent="Testy wyłączone.";renderBossTests();};
+  $("gmCodeApply").onclick=()=>{const ok=$("gmCode").value.trim()==="bruno64000";if(ok){bossTestsEnabled=true;testDifficulty=diffNow();}$("gmCodeStatus").textContent=ok?"Odblokowano wszystkie krainy, trudności, bossów i fazy.":"Nieprawidłowy kod."; $("gmCode").value="";renderBossTests();};
+  $("gmCodeOff").onclick=()=>{bossTestsEnabled=false;testDifficulty=null;selWorld=0;normalizeDiff();$("gmCodeStatus").textContent="Testy wyłączone.";renderBossTests();};
   function open() {
     normalizeDiff();testRun=false;
     if (selWorld > unlocked()) selWorld = 0;
